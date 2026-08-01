@@ -1,0 +1,35 @@
+- generic [active] [ref=e1]:
+  - heading "🦕 Tiny Dino Chomp" [level=1] [ref=e2]
+  - generic [ref=e3]:
+    - paragraph [ref=e4]: "Score: 0"
+    - paragraph [ref=e5]: "Lives: 3"
+    - paragraph [ref=e6]: "Dinos Left: 5"
+    - paragraph [ref=e7]: "Level 1: Tiny Triceratops Trail"
+  - generic [ref=e8]:
+    - button "▶ Start" [ref=e9] [cursor=pointer]
+    - button "↺ Restart" [ref=e10] [cursor=pointer]
+  - generic [ref=e11]:
+    - paragraph [ref=e12]:
+      - strong [ref=e13]: Welcome to Tiny Dino Chomp!
+    - paragraph [ref=e14]:
+      - text: Use the
+      - strong [ref=e15]: arrow keys
+      - text: to move and chomp dinos 🦕
+    - paragraph [ref=e16]:
+      - text: Press
+      - strong [ref=e17]: Start
+      - text: when you're ready!
+  - generic [ref=e18]:
+    - generic [ref=e30]:
+      - generic [ref=e32]: 😮
+      - generic [ref=e34]: 🦕
+      - generic [ref=e38]: 🦕
+    - generic [ref=e74]:
+      - generic [ref=e78]: 🦕
+      - generic [ref=e83]: 🦕
+    - generic [ref=e105]: 👾
+    - generic [ref=e109]: 🦕
+  - paragraph [ref=e129]:
+    - text: Use the
+    - strong [ref=e130]: arrow keys
+    - text: to move the yellow chomper 😮 and collect all the dinos 🦕!

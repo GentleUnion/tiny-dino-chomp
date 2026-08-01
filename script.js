@@ -174,6 +174,19 @@ let gamePaused = false;
 // ----- Whether the player has pressed Start yet -----
 let gameStarted = false;
 
+// ----- Happy state after eating a dino -----
+let isHappy = false;
+let happyTimeout = null;
+
+// ----- Audio context for crunch sounds (lazy-created) -----
+let audioCtx = null;
+function getAudioContext() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return audioCtx;
+}
+
 // ============================================================
 // SETUP – reset all game state and draw the initial grid.
 // Does NOT start movement; call startGame() for that.
@@ -190,6 +203,10 @@ function setup() {
   gameOver = false;
   gameStarted = false;
   gamePaused = false;
+
+  // Reset happy state.
+  if (happyTimeout) { clearTimeout(happyTimeout); happyTimeout = null; }
+  isHappy = false;
 
   // Hide win/lose messages.
   document.getElementById("win-message").classList.add("hidden");
@@ -334,7 +351,12 @@ function drawGrid() {
       if (r === playerRow && c === playerCol) {
         // Draw the player
         cellEl.classList.add("player");
-        cellEl.textContent = "😮";
+        if (isHappy) {
+          cellEl.classList.add("happy");
+          cellEl.textContent = "😋";
+        } else {
+          cellEl.textContent = "😮";
+        }
       } else if (r === enemyRow && c === enemyCol) {
         // Draw the enemy
         cellEl.classList.add("enemy");
@@ -399,6 +421,21 @@ function move(direction) {
     triggerInfoFlash("score-display", "score-flash");
     applyCurrentLevelEnemySpeed(); // enemy gets 25ms faster for each dino collected
     checkWin();
+
+    // Happy face + crunch sound when eating a dino
+    if (happyTimeout) { clearTimeout(happyTimeout); }
+    isHappy = true;
+    playCrunchSound();
+    drawGrid();
+    happyTimeout = setTimeout(function () {
+      isHappy = false;
+      happyTimeout = null;
+      drawGrid();
+    }, 800);
+
+    playerRow = newRow;
+    playerCol = newCol;
+    return; // grid already redrawn above
   }
 
   // Move the player.
@@ -414,6 +451,48 @@ function move(direction) {
 // ============================================================
 function updateScore() {
   document.getElementById("score").textContent = score;
+}
+
+// ============================================================
+// CRUNCH SOUND – play a short crunchy noise using Web Audio API
+// ============================================================
+function playCrunchSound() {
+  try {
+    var ctx = getAudioContext();
+
+    // Build 120ms of filtered noise that sounds like a bite
+    var sampleRate = ctx.sampleRate;
+    var duration = 0.12;
+    var bufferSize = Math.floor(sampleRate * duration);
+    var buffer = ctx.createBuffer(1, bufferSize, sampleRate);
+    var data = buffer.getChannelData(0);
+
+    for (var i = 0; i < bufferSize; i++) {
+      var t = i / bufferSize;
+      var noise = Math.random() * 2 - 1;
+      // Quick attack, fast decay with a slight sustain tail
+      data[i] = noise * Math.exp(-t * 12) * (1 - t * 0.3);
+    }
+
+    var source = ctx.createBufferSource();
+    source.buffer = buffer;
+
+    // Bandpass filter to make it sound like a crispy crunch
+    var filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 2200;
+    filter.Q.value = 2.5;
+
+    var gain = ctx.createGain();
+    gain.gain.value = 0.35;
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+  } catch (e) {
+    // Audio not available – silently skip
+  }
 }
 
 // ============================================================

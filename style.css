@@ -183,26 +183,36 @@ h1 {
 /* Player cell – bright yellow chomper */
 .cell.player {
   background: radial-gradient(circle at 35% 35%, #fff9a6 0%, #ffe100 55%, #ffc928 100%);
-  border: 2px solid #d9a300;
   border-radius: 50%;
   position: relative;
   overflow: hidden;
   font-size: 0;
-  box-shadow: 0 0 8px rgba(255, 225, 0, 0.6);
 }
 
+/* Mouth wedge – a dark triangle from the right that looks like a bite */
 .cell.player::before {
   content: "";
   position: absolute;
   right: -2px;
   top: 50%;
   transform: translateY(-50%);
-  width: 22px;
-  height: 22px;
+  width: 34px;
+  height: 34px;
   background-color: #0f3460;
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  animation: chomp 0.5s ease-in-out infinite;
 }
 
+/* Happy state – show "😋" emoji, hide the mouth wedge and eye */
+.cell.player.happy {
+  font-size: 1.8rem;
+}
+.cell.player.happy::before,
+.cell.player.happy::after {
+  display: none;
+}
+
+/* Eye */
 .cell.player::after {
   content: "";
   position: absolute;
@@ -212,6 +222,26 @@ h1 {
   height: 6px;
   border-radius: 50%;
   background-color: #5a4300;
+}
+
+/* Chomping animation – mouth opens wide then snaps shut */
+@keyframes chomp {
+  0%, 100% {
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    width: 34px;
+  }
+  40% {
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    width: 34px;
+  }
+  48% {
+    clip-path: polygon(50% 50%, 50% 50%, 50% 50%);
+    width: 0;
+  }
+  55% {
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    width: 34px;
+  }
 }
 
 /* Dino collectible cell */
