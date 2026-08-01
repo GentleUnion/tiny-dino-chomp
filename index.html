@@ -7,40 +7,57 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>🦕 Tiny Dino Chomp</h1>
+  <main class="app" aria-live="polite">
+    <header class="title-wrap">
+      <h1>🦕 Tiny Dino Chomp</h1>
+      <p class="subtitle">A friendly dino adventure for Liam</p>
+    </header>
 
-  <!-- Top info bar -->
-  <div id="info-bar">
-    <p id="score-display">Score: <span id="score">0</span></p>
-    <p id="lives-display">Lives: <span id="lives">3</span></p>
-    <p id="dinos-left-display">Dinos Left: <span id="dinos-left">0</span></p>
-    <p id="level-display">Level <span id="level-number">-</span>: <span id="level-name">Loading...</span></p>
-  </div>
+    <section class="hud" aria-label="Game status">
+      <div class="hud-card"><span>Score</span><strong id="score">0</strong></div>
+      <div class="hud-card"><span>Level</span><strong id="level-label">1 · Tiny Triceratops Trail</strong></div>
+      <div class="hud-card"><span>Evolution</span><strong id="evolution-label">Hatchling</strong></div>
+      <div class="hud-card"><span>Lives</span><strong id="lives">❤️❤️❤️</strong></div>
+      <div class="hud-card"><span>Dinos Left</span><strong id="dinos-left">0</strong></div>
+    </section>
 
-  <!-- Game control buttons -->
-  <div id="controls">
-    <button onclick="startGame()">▶ Start</button>
-    <button onclick="restart()">↺ Restart</button>
-  </div>
+    <section class="progress-wrap" aria-label="Level progress">
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </section>
 
-  <div id="welcome-box">
-    <p><strong>Welcome to Tiny Dino Chomp!</strong></p>
-    <p>Use the <strong>arrow keys</strong> to move and chomp dinos 🦕</p>
-    <p>Press <strong>Start</strong> when you're ready!</p>
-  </div>
+    <section class="controls-bar">
+      <button id="start-btn" class="btn btn-primary">▶ Play</button>
+      <button id="pause-btn" class="btn">⏸ Pause</button>
+      <button id="restart-btn" class="btn">↺ Restart</button>
+    </section>
 
-  <!-- Level-complete message (shown briefly when a level is finished) -->
-  <p id="level-complete-message" class="hidden"></p>
+    <div id="status-message" class="status-message" role="status"></div>
 
-  <!-- Win message (hidden until all dinos collected) -->
-  <p id="win-message" class="hidden">You chomped all the dinos! 🎉</p>
-  <p id="lose-message" class="hidden">You ran out of lives! Game over 💥</p>
-  <p id="paused-message" class="hidden">⏸️ Game paused. Press P to resume.</p>
+    <section class="board-wrap">
+      <div id="grid" class="grid" role="grid" aria-label="Game board"></div>
+      <div id="effects-layer" class="effects-layer" aria-hidden="true"></div>
+    </section>
 
-  <!-- The game grid is built here by script.js -->
-  <div id="grid"></div>
+    <section class="touch-controls" aria-label="Touch controls">
+      <button data-direction="up" class="touch-btn">⬆</button>
+      <button data-direction="left" class="touch-btn">⬅</button>
+      <button data-action="chomp" class="touch-btn touch-chomp">CHOMP!</button>
+      <button data-direction="right" class="touch-btn">➡</button>
+      <button data-direction="down" class="touch-btn">⬇</button>
+    </section>
 
-  <p class="instructions">Use the <strong>arrow keys</strong> to move the yellow chomper 😮 and collect all the dinos 🦕!</p>
+    <p class="help-text">Move: Arrow keys / WASD · Chomp: Space / Enter · Pause: P</p>
+  </main>
+
+  <section id="overlay" class="overlay" aria-modal="true" role="dialog">
+    <div class="overlay-card">
+      <h2 id="overlay-title">Welcome, Liam! 🦖</h2>
+      <p id="overlay-text">Collect all baby dinos to clear each level. Chomp nearby dinos with Space!</p>
+      <button id="overlay-action" class="btn btn-primary">Start Adventure</button>
+    </div>
+  </section>
 
   <script src="script.js"></script>
 </body>

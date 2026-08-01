@@ -1,32 +1,16 @@
-// ============================================================
-// Tiny Dino Chomp – Level 1
-// A simple grid maze game for beginners.
-//
-// Legend for the map array:
-//   0 = open path
-//   1 = wall
-//   2 = dinosaur collectible 🦕
-//   3 = player start 😮
-//   4 = enemy start 👾
-// ============================================================
+const TILE = {
+  PATH: 0,
+  WALL: 1,
+  DINO: 2,
+  PLAYER_START: 3,
+  ENEMY_START: 4
+};
 
-// ============================================================
-// LEVELS DATA – all five levels defined in one place.
-//
-// Each level object has:
-//   number     – which level this is (1–5)
-//   name       – a fun dinosaur-themed level name
-//   layout     – a 10×10 grid (same legend as the map above)
-//   enemySpeed – milliseconds between enemy moves (lower = faster)
-//
-// Level 1 is used when the game starts.
-// Levels 2–5 are defined here for future use.
-// ============================================================
 const levels = [
   {
     number: 1,
     name: "Tiny Triceratops Trail",
-    // Beginner-friendly layout with wide paths.
+    enemySpeed: 760,
     layout: [
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
       [1, 3, 0, 2, 0, 0, 0, 2, 0, 1],
@@ -38,13 +22,12 @@ const levels = [
       [1, 0, 0, 0, 0, 0, 0, 0, 4, 1],
       [1, 2, 0, 1, 0, 0, 1, 0, 0, 1],
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-    ],
-    enemySpeed: 700  // enemy moves every 700ms (slowest – most forgiving)
+    ]
   },
   {
     number: 2,
     name: "Raptor Ridge Run",
-    // Slightly tighter paths and a few more chokepoints.
+    enemySpeed: 660,
     layout: [
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
       [1, 3, 0, 1, 0, 0, 1, 2, 0, 1],
@@ -56,13 +39,12 @@ const levels = [
       [1, 1, 0, 1, 0, 0, 0, 1, 4, 1],
       [1, 2, 0, 1, 0, 1, 2, 0, 0, 1],
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-    ],
-    enemySpeed: 580  // enemy moves every 580ms (a little faster)
+    ]
   },
   {
     number: 3,
     name: "Stegosaurus Stomp",
-    // Longer routes that require more careful movement.
+    enemySpeed: 560,
     layout: [
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
       [1, 3, 0, 1, 0, 0, 1, 2, 0, 1],
@@ -74,13 +56,12 @@ const levels = [
       [1, 0, 0, 1, 0, 0, 0, 2, 4, 1],
       [1, 2, 1, 0, 0, 1, 0, 0, 2, 1],
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-    ],
-    enemySpeed: 480  // enemy moves every 480ms
+    ]
   },
   {
     number: 4,
     name: "T-Rex Treasure Maze",
-    // Tighter turns and narrower safe routes.
+    enemySpeed: 500,
     layout: [
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
       [1, 3, 0, 1, 0, 1, 0, 2, 0, 1],
@@ -92,13 +73,12 @@ const levels = [
       [1, 2, 0, 0, 0, 0, 0, 1, 4, 1],
       [1, 0, 0, 1, 1, 1, 0, 0, 2, 1],
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-    ],
-    enemySpeed: 380  // enemy moves every 380ms
+    ]
   },
   {
     number: 5,
     name: "Brontosaurus Star Lab",
-    // Most complex beginner layout with the tightest pathing.
+    enemySpeed: 440,
     layout: [
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
       [1, 3, 0, 1, 0, 1, 0, 2, 0, 1],
@@ -110,565 +90,701 @@ const levels = [
       [1, 2, 0, 1, 0, 0, 0, 1, 4, 1],
       [1, 0, 0, 1, 1, 1, 2, 0, 2, 1],
       [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-    ],
-    enemySpeed: 300  // enemy moves every 300ms (fastest – most challenging)
+    ]
   }
 ];
 
-// ----- Current level index (start at 0 = first level) -----
-// This increases when a level is completed.
-let currentLevelIndex = 0;
+const evolutionStages = [
+  { name: "Hatchling", emoji: "🦕", chompRange: 1, enemySlowMs: 0, scoreBonus: 0, shieldCharges: 0 },
+  { name: "Swift Claws", emoji: "🦖", chompRange: 1, enemySlowMs: 80, scoreBonus: 0, shieldCharges: 0 },
+  { name: "Mega Bite", emoji: "🐲", chompRange: 2, enemySlowMs: 120, scoreBonus: 1, shieldCharges: 0 },
+  { name: "Roar Guard", emoji: "🦎", chompRange: 2, enemySlowMs: 160, scoreBonus: 1, shieldCharges: 1 },
+  { name: "Dino Legend", emoji: "🌟", chompRange: 3, enemySlowMs: 220, scoreBonus: 2, shieldCharges: 1 }
+];
 
-// ----- Current level object and map state -----
-let currentLevel = null;
-let map = [];
-let originalMap = [];
+const state = {
+  phase: "ready",
+  currentLevelIndex: 0,
+  evolutionIndex: 0,
+  score: 0,
+  lives: 3,
+  maxLives: 4,
+  map: [],
+  dinosTotal: 0,
+  dinosCollected: 0,
+  player: { row: 0, col: 0, startRow: 0, startCol: 0 },
+  enemy: { row: 0, col: 0, startRow: 0, startCol: 0 },
+  enemyTimer: null,
+  overlayAction: null,
+  shieldCharges: 0
+};
 
-// ============================================================
-// LOAD CURRENT LEVEL DATA – copy layout from levels[] by index
-// ============================================================
-function loadCurrentLevelData() {
-  currentLevel = levels[currentLevelIndex];
-  if (!currentLevel) { return; }
+const ui = {
+  grid: document.getElementById("grid"),
+  score: document.getElementById("score"),
+  lives: document.getElementById("lives"),
+  dinosLeft: document.getElementById("dinos-left"),
+  levelLabel: document.getElementById("level-label"),
+  evolutionLabel: document.getElementById("evolution-label"),
+  progressFill: document.getElementById("progress-fill"),
+  status: document.getElementById("status-message"),
+  overlay: document.getElementById("overlay"),
+  overlayTitle: document.getElementById("overlay-title"),
+  overlayText: document.getElementById("overlay-text"),
+  overlayAction: document.getElementById("overlay-action"),
+  effectsLayer: document.getElementById("effects-layer"),
+  startBtn: document.getElementById("start-btn"),
+  pauseBtn: document.getElementById("pause-btn"),
+  restartBtn: document.getElementById("restart-btn")
+};
 
-  // Copy each row so level templates are never edited by gameplay.
-  map = currentLevel.layout.map(function (row) { return row.slice(); });
-  originalMap = map.map(function (row) { return row.slice(); });
+let audioContext = null;
+
+function cloneLayout(layout) {
+  return layout.map((row) => row.slice());
 }
 
-// Load level 1 immediately when the page script starts.
-loadCurrentLevelData();
-
-// ----- Player position -----
-// We find the starting cell (value 3) when the page loads.
-let playerRow = 0;
-let playerCol = 0;
-
-// ----- Player starting position (saved so we can reset after enemy collision) -----
-let playerStartRow = 0;
-let playerStartCol = 0;
-
-// ----- Enemy position -----
-// We find the starting cell (value 4) when the page loads.
-let enemyRow = 0;
-let enemyCol = 0;
-let enemyStartRow = 0;
-let enemyStartCol = 0;
-
-// ----- Enemy move timer handle -----
-let enemyTimer = null;
-
-// ----- Score -----
-let score = 0;
-
-// ----- Lives -----
-let lives = 3;
-
-// ----- Total dinos on the map (counted at start) -----
-let totalDinos = 0;
-// ----- Dinos collected in the current level (used for in-level speed ramp) -----
-let dinosCollectedThisLevel = 0;
-let gameOver = false;
-let gamePaused = false;
-
-// ----- Whether the player has pressed Start yet -----
-let gameStarted = false;
-
-// ----- Happy state after eating a dino -----
-let isHappy = false;
-let happyTimeout = null;
-
-// ----- Audio context for crunch sounds (lazy-created) -----
-let audioCtx = null;
-function getAudioContext() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  return audioCtx;
+function currentLevel() {
+  return levels[state.currentLevelIndex];
 }
 
-// ============================================================
-// SETUP – reset all game state and draw the initial grid.
-// Does NOT start movement; call startGame() for that.
-// ============================================================
-function setup() {
-  // Restore the map to its original layout (brings back all dinos).
-  for (var r = 0; r < originalMap.length; r++) {
-    map[r] = originalMap[r].slice();
-  }
+function currentEvolution() {
+  return evolutionStages[state.evolutionIndex];
+}
 
-  score = 0;
-  lives = 3;
-  totalDinos = 0;
-  gameOver = false;
-  gameStarted = false;
-  gamePaused = false;
-
-  // Reset happy state.
-  if (happyTimeout) { clearTimeout(happyTimeout); happyTimeout = null; }
-  isHappy = false;
-
-  // Hide win/lose messages.
-  document.getElementById("win-message").classList.add("hidden");
-  document.getElementById("lose-message").classList.add("hidden");
-  document.getElementById("paused-message").classList.add("hidden");
-
-  // Stop any running enemy timer.
-  if (enemyTimer) { clearInterval(enemyTimer); enemyTimer = null; }
-
-  // Count dinos and find player/enemy starting positions.
-  prepareCurrentLevel();
-
-  updateScore();
-  updateLives();
-  updateDinosLeft();
-  updateLevelDisplay();
+function resetRunState() {
+  state.phase = "ready";
+  state.currentLevelIndex = 0;
+  state.evolutionIndex = 0;
+  state.score = 0;
+  state.lives = 3;
+  state.shieldCharges = currentEvolution().shieldCharges;
+  loadLevel(0);
+  stopEnemyLoop();
+  setStatus("Press Play to begin your dino adventure!");
+  updateHud();
   drawGrid();
 }
 
-// ============================================================
-// PREPARE CURRENT LEVEL – count dinos and locate start positions
-// ============================================================
-function prepareCurrentLevel() {
-  totalDinos = 0;
-  dinosCollectedThisLevel = 0; // reset in-level speed-ramp counter
+function loadLevel(levelIndex) {
+  state.currentLevelIndex = levelIndex;
+  const level = currentLevel();
+  state.map = cloneLayout(level.layout);
+  state.dinosTotal = 0;
+  state.dinosCollected = 0;
 
-  // Count dinos and find player/enemy starting positions.
-  for (var r = 0; r < map.length; r++) {
-    for (var c = 0; c < map[r].length; c++) {
-      if (map[r][c] === 2) {
-        totalDinos++;
+  for (let row = 0; row < state.map.length; row++) {
+    for (let col = 0; col < state.map[row].length; col++) {
+      const tile = state.map[row][col];
+      if (tile === TILE.DINO) {
+        state.dinosTotal++;
       }
-      if (map[r][c] === 3) {
-        playerRow = r;
-        playerCol = c;
-        playerStartRow = r;
-        playerStartCol = c;
-        // Treat the start tile as an open path now that we know where we are.
-        map[r][c] = 0;
+      if (tile === TILE.PLAYER_START) {
+        state.player.row = row;
+        state.player.col = col;
+        state.player.startRow = row;
+        state.player.startCol = col;
+        state.map[row][col] = TILE.PATH;
       }
-      if (map[r][c] === 4) {
-        enemyRow = r;
-        enemyCol = c;
-        enemyStartRow = r;
-        enemyStartCol = c;
-        // Treat the enemy start tile as an open path too.
-        map[r][c] = 0;
+      if (tile === TILE.ENEMY_START) {
+        state.enemy.row = row;
+        state.enemy.col = col;
+        state.enemy.startRow = row;
+        state.enemy.startCol = col;
+        state.map[row][col] = TILE.PATH;
       }
     }
   }
+
+  state.shieldCharges = currentEvolution().shieldCharges;
 }
 
-// ============================================================
-// LOAD LEVEL – reset board, collectibles, and positions for the
-// current level. Does NOT reset the total score.
-// ============================================================
-function loadLevel() {
-  // Load a fresh copy of the current level's layout (resets board and collectibles).
-  loadCurrentLevelData();
-
-  // Locate player and enemy start positions and count collectibles.
-  prepareCurrentLevel();
-
-  updateDinosLeft();
-  updateLevelDisplay();
-  drawGrid();
+function setStatus(message) {
+  ui.status.textContent = message;
 }
 
-// ============================================================
-// APPLY ENEMY SPEED – start/restart enemy timer for this level
-// ============================================================
-function applyCurrentLevelEnemySpeed() {
-  // Reset any previous enemy timer before applying the new speed.
-  if (enemyTimer) { clearInterval(enemyTimer); enemyTimer = null; }
+function updateHud() {
+  const level = currentLevel();
+  const evo = currentEvolution();
+  const livesHearts = "❤️".repeat(Math.max(0, state.lives));
+  ui.score.textContent = state.score;
+  ui.lives.textContent = livesHearts || "💔";
+  ui.dinosLeft.textContent = String(Math.max(0, state.dinosTotal - state.dinosCollected));
+  ui.levelLabel.textContent = `${level.number} · ${level.name}`;
+  ui.evolutionLabel.textContent = `${evo.emoji} ${evo.name}${state.shieldCharges ? ` · Shield ${state.shieldCharges}` : ""}`;
 
-  // Only run movement when gameplay is active.
-  if (!gameStarted || gameOver || !currentLevel) { return; }
-
-  // Each dino collected this level makes the enemy 25ms faster.
-  // The interval never drops below 200ms (a safe minimum).
-  var interval = Math.max(currentLevel.enemySpeed - dinosCollectedThisLevel * 25, 200);
-
-  enemyTimer = setInterval(moveEnemy, interval);
+  const progress = state.dinosTotal === 0 ? 0 : Math.round((state.dinosCollected / state.dinosTotal) * 100);
+  ui.progressFill.style.width = `${progress}%`;
 }
 
-// ============================================================
-// START GAME – begin gameplay (enemy starts moving, keys work)
-// ============================================================
-function startGame() {
-  if (gameStarted || gameOver) { return; }
-  gameStarted = true;
-  gamePaused = false;
-  document.getElementById("paused-message").classList.add("hidden");
-  applyCurrentLevelEnemySpeed();
+function showOverlay(title, text, actionLabel, onAction) {
+  state.phase = state.phase === "playing" ? "paused" : state.phase;
+  ui.overlayTitle.textContent = title;
+  ui.overlayText.textContent = text;
+  ui.overlayAction.textContent = actionLabel;
+  state.overlayAction = onAction;
+  ui.overlay.classList.remove("hidden");
 }
 
-// ============================================================
-// TOGGLE PAUSE – pause/resume gameplay with the P key
-// ============================================================
-function togglePause() {
-  if (!gameStarted || gameOver) { return; }
-
-  gamePaused = !gamePaused;
-  var pausedMessage = document.getElementById("paused-message");
-
-  if (gamePaused) {
-    if (enemyTimer) { clearInterval(enemyTimer); enemyTimer = null; }
-    if (pausedMessage) { pausedMessage.classList.remove("hidden"); }
-    return;
-  }
-
-  if (pausedMessage) { pausedMessage.classList.add("hidden"); }
-  applyCurrentLevelEnemySpeed();
+function hideOverlay() {
+  ui.overlay.classList.add("hidden");
+  state.overlayAction = null;
 }
 
-// ============================================================
-// RESTART – fully reset the game and start playing immediately
-// ============================================================
-function restart() {
-  // Go back to level 1 so the game restarts from the beginning.
-  currentLevelIndex = 0;
-  loadCurrentLevelData();
-  setup();
-  startGame();
-}
-
-// ============================================================
-// DRAW – rebuild the grid div to match the current map state
-// ============================================================
 function drawGrid() {
-  var gridEl = document.getElementById("grid");
-  gridEl.innerHTML = ""; // clear old grid
+  ui.grid.innerHTML = "";
+  const playerEmoji = currentEvolution().emoji;
 
-  for (var r = 0; r < map.length; r++) {
-    var rowEl = document.createElement("div");
+  for (let row = 0; row < state.map.length; row++) {
+    const rowEl = document.createElement("div");
     rowEl.className = "row";
 
-    for (var c = 0; c < map[r].length; c++) {
-      var cellEl = document.createElement("div");
-      cellEl.className = "cell";
+    for (let col = 0; col < state.map[row].length; col++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      const tile = state.map[row][col];
 
-      if (r === playerRow && c === playerCol) {
-        // Draw the player
-        cellEl.classList.add("player");
-        if (isHappy) {
-          cellEl.classList.add("happy");
-          cellEl.textContent = "😋";
-        } else {
-          cellEl.textContent = "😮";
-        }
-      } else if (r === enemyRow && c === enemyCol) {
-        // Draw the enemy
-        cellEl.classList.add("enemy");
-        cellEl.textContent = "👾";
-      } else if (map[r][c] === 1) {
-        // Draw a wall
-        cellEl.classList.add("wall");
-      } else if (map[r][c] === 2) {
-        // Draw a dino collectible
-        cellEl.classList.add("dino");
-        cellEl.textContent = "🦕";
+      if (row === state.player.row && col === state.player.col) {
+        cell.classList.add("player");
+        cell.textContent = playerEmoji;
+      } else if (row === state.enemy.row && col === state.enemy.col) {
+        cell.classList.add("enemy");
+        cell.textContent = "🤖";
+      } else if (tile === TILE.WALL) {
+        cell.classList.add("wall");
+      } else if (tile === TILE.DINO) {
+        cell.classList.add("dino");
+        cell.textContent = "🦕";
       } else {
-        // Draw an empty path
-        cellEl.classList.add("path");
+        cell.classList.add("path");
       }
 
-      rowEl.appendChild(cellEl);
+      rowEl.appendChild(cell);
     }
 
-    gridEl.appendChild(rowEl);
+    ui.grid.appendChild(rowEl);
   }
 }
 
-// ============================================================
-// MOVEMENT STATE CHECK – keep player/enemy still when game stops
-// ============================================================
-function isMovementAllowed() {
-  // Movement is only allowed while actively playing.
-  // This blocks movement after game over, final win, before start, or while paused.
-  return gameStarted && !gameOver && !gamePaused;
-}
-
-// ============================================================
-// MOVE – handle arrow key presses
-// ============================================================
-function move(direction) {
-  if (!isMovementAllowed()) { return; }
-
-  // Calculate where the player wants to go.
-  var newRow = playerRow;
-  var newCol = playerCol;
-
-  if (direction === "up")    { newRow--; }
-  if (direction === "down")  { newRow++; }
-  if (direction === "left")  { newCol--; }
-  if (direction === "right") { newCol++; }
-
-  // Check grid boundaries.
-  if (newRow < 0 || newRow >= map.length)    { loseLife(); return; }
-  if (newCol < 0 || newCol >= map[0].length) { loseLife(); return; }
-
-  // Check for walls – can't walk through them.
-  if (map[newRow][newCol] === 1) { loseLife(); return; }
-
-  // Check for a dino collectible on the target cell.
-  if (map[newRow][newCol] === 2) {
-    score++;
-    dinosCollectedThisLevel++;
-    map[newRow][newCol] = 0; // remove the dino from the map
-    updateScore();
-    updateDinosLeft();
-    triggerInfoFlash("score-display", "score-flash");
-    applyCurrentLevelEnemySpeed(); // enemy gets 25ms faster for each dino collected
-    checkWin();
-
-    // Happy face + crunch sound when eating a dino
-    if (happyTimeout) { clearTimeout(happyTimeout); }
-    isHappy = true;
-    playCrunchSound();
-    drawGrid();
-    happyTimeout = setTimeout(function () {
-      isHappy = false;
-      happyTimeout = null;
-      drawGrid();
-    }, 800);
-
-    playerRow = newRow;
-    playerCol = newCol;
-    return; // grid already redrawn above
-  }
-
-  // Move the player.
-  playerRow = newRow;
-  playerCol = newCol;
-
-  // Redraw the grid with the new positions.
-  drawGrid();
-}
-
-// ============================================================
-// UPDATE SCORE – refresh the score shown on screen
-// ============================================================
-function updateScore() {
-  document.getElementById("score").textContent = score;
-}
-
-// ============================================================
-// CRUNCH SOUND – play a short crunchy noise using Web Audio API
-// ============================================================
-function playCrunchSound() {
-  try {
-    var ctx = getAudioContext();
-
-    // Build 120ms of filtered noise that sounds like a bite
-    var sampleRate = ctx.sampleRate;
-    var duration = 0.12;
-    var bufferSize = Math.floor(sampleRate * duration);
-    var buffer = ctx.createBuffer(1, bufferSize, sampleRate);
-    var data = buffer.getChannelData(0);
-
-    for (var i = 0; i < bufferSize; i++) {
-      var t = i / bufferSize;
-      var noise = Math.random() * 2 - 1;
-      // Quick attack, fast decay with a slight sustain tail
-      data[i] = noise * Math.exp(-t * 12) * (1 - t * 0.3);
-    }
-
-    var source = ctx.createBufferSource();
-    source.buffer = buffer;
-
-    // Bandpass filter to make it sound like a crispy crunch
-    var filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = 2200;
-    filter.Q.value = 2.5;
-
-    var gain = ctx.createGain();
-    gain.gain.value = 0.35;
-
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    source.start();
-  } catch (e) {
-    // Audio not available – silently skip
+function stopEnemyLoop() {
+  if (state.enemyTimer) {
+    clearInterval(state.enemyTimer);
+    state.enemyTimer = null;
   }
 }
 
-// ============================================================
-// UPDATE LIVES – refresh the lives shown on screen
-// ============================================================
-function updateLives() {
-  document.getElementById("lives").textContent = lives;
-}
+function startEnemyLoop() {
+  stopEnemyLoop();
 
-// ============================================================
-// UPDATE DINOS LEFT – refresh remaining dinos for this level
-// ============================================================
-function updateDinosLeft() {
-  var dinosLeftEl = document.getElementById("dinos-left");
-  if (!dinosLeftEl) { return; }
-
-  dinosLeftEl.textContent = totalDinos - dinosCollectedThisLevel;
-}
-
-// ============================================================
-// TRIGGER INFO FLASH – restart a short CSS animation on an element
-// ============================================================
-function triggerInfoFlash(elementId, flashClass) {
-  var element = document.getElementById(elementId);
-  if (!element) { return; }
-
-  element.classList.remove(flashClass);
-  void element.offsetWidth; // force reflow so the animation can restart
-  element.classList.add(flashClass);
-}
-
-// ============================================================
-// UPDATE LEVEL DISPLAY – show current level number and name
-// ============================================================
-function updateLevelDisplay() {
-  if (!currentLevel) { return; }
-
-  var levelNumberEl = document.getElementById("level-number");
-  var levelNameEl = document.getElementById("level-name");
-  if (!levelNumberEl || !levelNameEl) { return; }
-
-  var levelNumber = currentLevel.number || 1;
-  var levelName = currentLevel.name || "Unknown Level";
-
-  levelNumberEl.textContent = levelNumber;
-  levelNameEl.textContent = levelName;
-}
-
-// ============================================================
-// LOSE LIFE – used when the player makes a blocked move
-// ============================================================
-function loseLife() {
-  if (gameOver) { return; }
-
-  lives--;
-  updateLives();
-  triggerInfoFlash("lives-display", "lives-flash");
-
-  if (lives === 0) {
-    gameOver = true;
-    gameStarted = false; // stop all movement after game over
-    if (enemyTimer) { clearInterval(enemyTimer); enemyTimer = null; }
-    document.getElementById("lose-message").classList.remove("hidden");
-  }
-}
-
-// ============================================================
-// CHECK WIN – move to next level when all dinos are collected
-// ============================================================
-function checkWin() {
-  // If any dinos remain on the board, this level is not done yet.
-  for (var r = 0; r < map.length; r++) {
-    for (var c = 0; c < map[r].length; c++) {
-      if (map[r][c] === 2) {
-        return;
-      }
-    }
-  }
-
-  // All dinos collected: move to the next level if one exists.
-  if (levels[currentLevelIndex + 1]) {
-    // Pause the enemy so it doesn't move during the message delay.
-    if (enemyTimer) { clearInterval(enemyTimer); enemyTimer = null; }
-
-    // Show a cheerful level-complete message that includes the level name.
-    var completedLevelName = currentLevel ? currentLevel.name : "this level";
-    var levelMsg = document.getElementById("level-complete-message");
-    if (levelMsg) {
-      levelMsg.textContent = "🎉 Great job! You finished \"" + completedLevelName + "\"! Get ready… 🦕";
-      levelMsg.classList.remove("hidden");
-    }
-
-    // After a short delay, hide the message and load the next level.
-    setTimeout(function () {
-      if (levelMsg) { levelMsg.classList.add("hidden"); }
-      currentLevelIndex++;
-      // Reset board, collectibles, and positions for the new level.
-      // Score is intentionally NOT reset here.
-      loadLevel();
-      // Apply the new level's enemy speed.
-      applyCurrentLevelEnemySpeed();
-    }, 1500); // 1.5-second pause – short but readable
-
+  if (state.phase !== "playing") {
     return;
   }
 
-  // No next level means the player finished the final level.
-  gameOver = true;
-  gameStarted = false;
-  if (enemyTimer) {
-    clearInterval(enemyTimer);
-    enemyTimer = null;
+  const evo = currentEvolution();
+  const level = currentLevel();
+  const speedByProgress = Math.max(level.enemySpeed - state.dinosCollected * 20, 260);
+  const interval = speedByProgress + evo.enemySlowMs;
+  state.enemyTimer = setInterval(moveEnemy, interval);
+}
+
+function isInside(row, col) {
+  return row >= 0 && row < state.map.length && col >= 0 && col < state.map[0].length;
+}
+
+function isBlocked(row, col) {
+  if (!isInside(row, col)) {
+    return true;
+  }
+  return state.map[row][col] === TILE.WALL;
+}
+
+function addScore(points) {
+  state.score += points;
+  updateHud();
+}
+
+function collectDino(row, col) {
+  if (!isInside(row, col) || state.map[row][col] !== TILE.DINO) {
+    return false;
   }
 
-  var winMessage = document.getElementById("win-message");
-  if (winMessage) {
-    winMessage.textContent = "🎉 Roar-some job! You completed all 5 dinosaur levels! Press Restart to play again! 🦕";
-    winMessage.classList.remove("hidden");
+  state.map[row][col] = TILE.PATH;
+  state.dinosCollected++;
+  const gain = 1 + currentEvolution().scoreBonus;
+  addScore(gain);
+  spawnSparks(row, col, "chomp", 7);
+  playSound("chomp");
+  startEnemyLoop();
+  return true;
+}
+
+function maybeUseShield() {
+  if (state.shieldCharges <= 0) {
+    return false;
+  }
+
+  state.shieldCharges--;
+  setStatus("🛡️ Roar Guard saved you from damage!");
+  updateHud();
+  playSound("shield");
+  return true;
+}
+
+function damagePlayer(message) {
+  if (state.phase !== "playing") {
+    return;
+  }
+
+  if (maybeUseShield()) {
+    return;
+  }
+
+  state.lives--;
+  spawnSparks(state.player.row, state.player.col, "damage", 10);
+  playSound("hit");
+
+  if (state.lives <= 0) {
+    state.lives = 0;
+    updateHud();
+    endGame(false);
+    return;
+  }
+
+  state.player.row = state.player.startRow;
+  state.player.col = state.player.startCol;
+  state.enemy.row = state.enemy.startRow;
+  state.enemy.col = state.enemy.startCol;
+  setStatus(message);
+  updateHud();
+  drawGrid();
+}
+
+function completeLevelIfNeeded() {
+  if (state.dinosCollected < state.dinosTotal || state.phase !== "playing") {
+    return;
+  }
+
+  stopEnemyLoop();
+  playSound("level");
+  spawnSparks(state.player.row, state.player.col, "celebrate", 18);
+
+  const nextLevelIndex = state.currentLevelIndex + 1;
+  if (nextLevelIndex >= levels.length) {
+    endGame(true);
+    return;
+  }
+
+  state.phase = "transition";
+  const previousEvolution = currentEvolution().name;
+  if (state.evolutionIndex < evolutionStages.length - 1) {
+    state.evolutionIndex++;
+  }
+
+  const evolved = currentEvolution().name;
+  state.lives = Math.min(state.maxLives, state.lives + 1);
+
+  showOverlay(
+    `Level ${currentLevel().number} Complete! 🎉`,
+    `You evolved from ${previousEvolution} to ${evolved}! New chomp range: ${currentEvolution().chompRange}.`,
+    `Go to Level ${levels[nextLevelIndex].number}`,
+    () => {
+      hideOverlay();
+      state.phase = "playing";
+      loadLevel(nextLevelIndex);
+      updateHud();
+      drawGrid();
+      setStatus("Awesome! New level, new powers. Keep chomping!");
+      startEnemyLoop();
+    }
+  );
+
+  updateHud();
+}
+
+function endGame(victory) {
+  stopEnemyLoop();
+  state.phase = victory ? "victory" : "gameover";
+
+  if (victory) {
+    setStatus("You completed every level! Dino legend unlocked!");
+    showOverlay(
+      "Dino Champion! 🏆",
+      `Liam, you cleared all ${levels.length} levels with a score of ${state.score}!`,
+      "Play Again",
+      () => {
+        hideOverlay();
+        resetRunState();
+        startPlaying();
+      }
+    );
+    playSound("win");
+    return;
+  }
+
+  setStatus("Game over. You're brave—try again!");
+  showOverlay(
+    "Game Over 💥",
+    "No worries! Hit restart and try a new dinosaur strategy.",
+    "Try Again",
+    () => {
+      hideOverlay();
+      resetRunState();
+      startPlaying();
+    }
+  );
+}
+
+function startPlaying() {
+  hideOverlay();
+
+  if (state.phase === "playing") {
+    return;
+  }
+
+  if (state.phase === "victory" || state.phase === "gameover") {
+    resetRunState();
+  }
+
+  state.phase = "playing";
+  setStatus("Chomp all dinos to evolve!");
+  updateHud();
+  drawGrid();
+  startEnemyLoop();
+}
+
+function togglePause() {
+  if (state.phase === "playing") {
+    state.phase = "paused";
+    stopEnemyLoop();
+    setStatus("Paused. Press P or Play to continue.");
+    return;
+  }
+
+  if (state.phase === "paused") {
+    state.phase = "playing";
+    setStatus("Back in action!");
+    startEnemyLoop();
   }
 }
 
-// ============================================================
-// MOVE ENEMY – called automatically by the current level timer
-// ============================================================
+function attemptMove(direction) {
+  if (state.phase !== "playing") {
+    return;
+  }
+
+  const delta = {
+    up: [-1, 0],
+    down: [1, 0],
+    left: [0, -1],
+    right: [0, 1]
+  }[direction];
+
+  if (!delta) {
+    return;
+  }
+
+  const targetRow = state.player.row + delta[0];
+  const targetCol = state.player.col + delta[1];
+
+  if (isBlocked(targetRow, targetCol)) {
+    damagePlayer("Bump! Watch out for rocks and walls.");
+    return;
+  }
+
+  state.player.row = targetRow;
+  state.player.col = targetCol;
+
+  const gotDino = collectDino(targetRow, targetCol);
+  if (gotDino) {
+    setStatus("Yum! Nice chomp!");
+  }
+
+  if (state.player.row === state.enemy.row && state.player.col === state.enemy.col) {
+    damagePlayer("Ouch! The dino-bot caught you.");
+  }
+
+  drawGrid();
+  updateHud();
+  completeLevelIfNeeded();
+}
+
+function doChomp() {
+  if (state.phase !== "playing") {
+    return;
+  }
+
+  const range = currentEvolution().chompRange;
+  let chomped = 0;
+
+  for (let row = state.player.row - range; row <= state.player.row + range; row++) {
+    for (let col = state.player.col - range; col <= state.player.col + range; col++) {
+      const distance = Math.abs(row - state.player.row) + Math.abs(col - state.player.col);
+      if (distance > range) {
+        continue;
+      }
+
+      if (collectDino(row, col)) {
+        chomped++;
+      }
+    }
+  }
+
+  if (chomped > 0) {
+    setStatus(`CHOMP! You grabbed ${chomped} dino${chomped > 1 ? "s" : ""}!`);
+  } else {
+    setStatus("No dinos in range. Move closer then CHOMP!");
+    playSound("blip");
+  }
+
+  drawGrid();
+  updateHud();
+  completeLevelIfNeeded();
+}
+
 function moveEnemy() {
-  if (!isMovementAllowed()) { return; }
+  if (state.phase !== "playing") {
+    return;
+  }
 
-  // Build a list of the four neighbouring cells.
-  var neighbours = [
-    { r: enemyRow - 1, c: enemyCol },
-    { r: enemyRow + 1, c: enemyCol },
-    { r: enemyRow,     c: enemyCol - 1 },
-    { r: enemyRow,     c: enemyCol + 1 }
-  ];
+  const next = findEnemyNextStep();
+  if (!next) {
+    return;
+  }
 
-  // Keep only cells that are inside the grid and not walls.
-  var valid = neighbours.filter(function (d) {
-    return d.r >= 0 && d.r < map.length &&
-           d.c >= 0 && d.c < map[0].length &&
-           map[d.r][d.c] !== 1;
-  });
+  state.enemy.row = next.row;
+  state.enemy.col = next.col;
 
-  if (valid.length === 0) { return; } // enemy is surrounded – do nothing
-
-  // Pick one of the valid neighbours at random and move there.
-  var pick = valid[Math.floor(Math.random() * valid.length)];
-  enemyRow = pick.r;
-  enemyCol = pick.c;
-
-  // If the enemy lands on the player, remove a life and reset both positions.
-  if (enemyRow === playerRow && enemyCol === playerCol) {
-    loseLife();
-    playerRow = playerStartRow;
-    playerCol = playerStartCol;
-    enemyRow  = enemyStartRow;
-    enemyCol  = enemyStartCol;
+  if (state.enemy.row === state.player.row && state.enemy.col === state.player.col) {
+    damagePlayer("The dino-bot tagged you. Try a different path!");
   }
 
   drawGrid();
 }
 
-// ============================================================
-// KEYBOARD LISTENER – map arrow keys to the move() function
-// ============================================================
-document.addEventListener("keydown", function (event) {
-  if (event.key === "p" || event.key === "P") {
-    togglePause();
-    event.preventDefault();
-  }
-  if (event.key === "ArrowUp")    { move("up");    event.preventDefault(); }
-  if (event.key === "ArrowDown")  { move("down");  event.preventDefault(); }
-  if (event.key === "ArrowLeft")  { move("left");  event.preventDefault(); }
-  if (event.key === "ArrowRight") { move("right"); event.preventDefault(); }
-});
+function findEnemyNextStep() {
+  const queue = [{ row: state.enemy.row, col: state.enemy.col }];
+  const visited = new Set([`${state.enemy.row},${state.enemy.col}`]);
+  const parent = new Map();
 
-// ============================================================
-// START THE GAME
-// ============================================================
-setup();
+  const directions = [
+    { dr: -1, dc: 0 },
+    { dr: 0, dc: -1 },
+    { dr: 1, dc: 0 },
+    { dr: 0, dc: 1 }
+  ];
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+    if (current.row === state.player.row && current.col === state.player.col) {
+      break;
+    }
+
+    for (const dir of directions) {
+      const nextRow = current.row + dir.dr;
+      const nextCol = current.col + dir.dc;
+      const key = `${nextRow},${nextCol}`;
+
+      if (visited.has(key) || isBlocked(nextRow, nextCol)) {
+        continue;
+      }
+
+      visited.add(key);
+      parent.set(key, `${current.row},${current.col}`);
+      queue.push({ row: nextRow, col: nextCol });
+    }
+  }
+
+  const targetKey = `${state.player.row},${state.player.col}`;
+  if (!visited.has(targetKey)) {
+    return null;
+  }
+
+  let stepKey = targetKey;
+  let previous = parent.get(stepKey);
+  while (previous && previous !== `${state.enemy.row},${state.enemy.col}`) {
+    stepKey = previous;
+    previous = parent.get(stepKey);
+  }
+
+  const [row, col] = stepKey.split(",").map(Number);
+  return { row, col };
+}
+
+function spawnSparks(row, col, type, count) {
+  const firstCell = ui.grid.querySelector(".cell");
+  if (!firstCell) {
+    return;
+  }
+
+  const size = firstCell.offsetWidth;
+  const centerX = col * size + size / 2;
+  const centerY = row * size + size / 2;
+
+  for (let i = 0; i < count; i++) {
+    const spark = document.createElement("div");
+    spark.className = `spark ${type}`;
+    spark.style.left = `${centerX}px`;
+    spark.style.top = `${centerY}px`;
+    spark.style.setProperty("--dx", `${(Math.random() - 0.5) * 52}px`);
+    spark.style.setProperty("--dy", `${(Math.random() - 0.5) * 52}px`);
+
+    ui.effectsLayer.appendChild(spark);
+    setTimeout(() => {
+      spark.remove();
+    }, 460);
+  }
+}
+
+function ensureAudio() {
+  if (audioContext) {
+    return;
+  }
+
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) {
+    return;
+  }
+
+  audioContext = new Ctx();
+}
+
+function playSound(type) {
+  if (!audioContext || audioContext.state === "suspended") {
+    return;
+  }
+
+  const tunes = {
+    chomp: [540, 110, "square", 0.08],
+    hit: [220, 180, "sawtooth", 0.1],
+    level: [660, 150, "triangle", 0.08],
+    win: [740, 220, "triangle", 0.1],
+    shield: [460, 120, "sine", 0.08],
+    blip: [340, 80, "sine", 0.06]
+  };
+
+  const config = tunes[type];
+  if (!config) {
+    return;
+  }
+
+  const [freq, duration, wave, gainLevel] = config;
+  const now = audioContext.currentTime;
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  osc.frequency.value = freq;
+  osc.type = wave;
+
+  gain.gain.setValueAtTime(gainLevel, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration / 1000);
+
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+
+  osc.start(now);
+  osc.stop(now + duration / 1000);
+}
+
+function handleOverlayAction() {
+  ensureAudio();
+  if (audioContext && audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+
+  if (typeof state.overlayAction === "function") {
+    const fn = state.overlayAction;
+    state.overlayAction = null;
+    fn();
+  }
+}
+
+function bindEvents() {
+  ui.startBtn.addEventListener("click", () => {
+    ensureAudio();
+    if (audioContext && audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+    if (state.phase === "paused") {
+      togglePause();
+      return;
+    }
+    startPlaying();
+  });
+
+  ui.pauseBtn.addEventListener("click", () => {
+    togglePause();
+  });
+
+  ui.restartBtn.addEventListener("click", () => {
+    ensureAudio();
+    resetRunState();
+    startPlaying();
+  });
+
+  ui.overlayAction.addEventListener("click", handleOverlayAction);
+
+  document.querySelectorAll(".touch-btn[data-direction]").forEach((button) => {
+    button.addEventListener("click", () => {
+      ensureAudio();
+      attemptMove(button.dataset.direction);
+    });
+  });
+
+  document.querySelectorAll(".touch-btn[data-action='chomp']").forEach((button) => {
+    button.addEventListener("click", () => {
+      ensureAudio();
+      doChomp();
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    ensureAudio();
+
+    const key = event.key.toLowerCase();
+
+    if (key === "p") {
+      togglePause();
+      event.preventDefault();
+      return;
+    }
+
+    if (key === " " || key === "enter") {
+      if (!ui.overlay.classList.contains("hidden")) {
+        handleOverlayAction();
+      } else {
+        doChomp();
+      }
+      event.preventDefault();
+      return;
+    }
+
+    const mapKey = {
+      arrowup: "up",
+      w: "up",
+      arrowdown: "down",
+      s: "down",
+      arrowleft: "left",
+      a: "left",
+      arrowright: "right",
+      d: "right"
+    };
+
+    const direction = mapKey[key];
+    if (direction) {
+      attemptMove(direction);
+      event.preventDefault();
+    }
+  });
+}
+
+bindEvents();
+resetRunState();
+showOverlay(
+  "Welcome, Liam! 🦖",
+  "Collect all dinos in each maze. Press Space to CHOMP nearby dinos and evolve every level!",
+  "Start Adventure",
+  () => {
+    hideOverlay();
+    startPlaying();
+  }
+);
