@@ -233,7 +233,6 @@ function hideOverlay() {
 
 function drawGrid() {
   ui.grid.innerHTML = "";
-  const playerEmoji = currentEvolution().emoji;
 
   for (let row = 0; row < state.map.length; row++) {
     const rowEl = document.createElement("div");
@@ -246,7 +245,6 @@ function drawGrid() {
 
       if (row === state.player.row && col === state.player.col) {
         cell.classList.add("player");
-        cell.textContent = playerEmoji;
       } else if (row === state.enemy.row && col === state.enemy.col) {
         cell.classList.add("enemy");
         cell.textContent = "🤖";
@@ -487,7 +485,8 @@ function attemptMove(direction) {
   const targetCol = state.player.col + delta[1];
 
   if (isBlocked(targetRow, targetCol)) {
-    damagePlayer("Bump! Watch out for rocks and walls.");
+    setStatus("Bump! Can't go that way.");
+    playSound("blip");
     return;
   }
 
@@ -653,36 +652,92 @@ function playSound(type) {
     return;
   }
 
-  const tunes = {
-    chomp: [540, 110, "square", 0.08],
-    hit: [220, 180, "sawtooth", 0.1],
-    level: [660, 150, "triangle", 0.08],
-    win: [740, 220, "triangle", 0.1],
-    shield: [460, 120, "sine", 0.08],
-    blip: [340, 80, "sine", 0.06]
-  };
+  const now = audioContext.currentTime;
+  const master = audioContext.createGain();
+  master.connect(audioContext.destination);
 
-  const config = tunes[type];
-  if (!config) {
-    return;
+  // Helper: play one tone with frequency ramp, waveform, gain envelope
+  function tone(t, freq, dur, wave, peak, freqEnd) {
+    const osc = audioContext.createOscillator();
+    const g = audioContext.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(freq, now + t);
+    if (freqEnd !== undefined && freqEnd !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(1, freqEnd), now + t + dur);
+    }
+    g.gain.setValueAtTime(0.0001, now + t);
+    g.gain.exponentialRampToValueAtTime(peak, now + t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + t + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(now + t);
+    osc.stop(now + t + dur);
   }
 
-  const [freq, duration, wave, gainLevel] = config;
-  const now = audioContext.currentTime;
-  const osc = audioContext.createOscillator();
-  const gain = audioContext.createGain();
+  // Helper: short noise burst for percussive effects
+  function noiseBurst(t, dur, peak, filterFreq) {
+    const len = Math.floor(audioContext.sampleRate * dur);
+    const buffer = audioContext.createBuffer(1, len, audioContext.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    }
+    const src = audioContext.createBufferSource();
+    src.buffer = buffer;
+    const filter = audioContext.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = filterFreq || 1000;
+    const g = audioContext.createGain();
+    g.gain.setValueAtTime(peak, now + t);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + t + dur);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(master);
+    src.start(now + t);
+    src.stop(now + t + dur);
+  }
 
-  osc.frequency.value = freq;
-  osc.type = wave;
+  const sounds = {
+    // Chomp: quick descending crunch with a noise burst
+    chomp() {
+      tone(0, 600, 0.06, "square", 0.12, 200);
+      noiseBurst(0.01, 0.08, 0.06, 800);
+      tone(0.04, 320, 0.05, "square", 0.08, 120);
+    },
+    // Hit: harsh descending sawtooth + noise hit
+    hit() {
+      tone(0, 300, 0.15, "sawtooth", 0.18, 80);
+      noiseBurst(0, 0.12, 0.1, 500);
+      tone(0.06, 160, 0.12, "sawtooth", 0.12, 60);
+    },
+    // Level complete: happy ascending arpeggio
+    level() {
+      const notes = [523, 659, 784, 1047];
+      notes.forEach((f, i) => tone(i * 0.09, f, 0.12, "triangle", 0.1));
+      tone(notes.length * 0.09, 1319, 0.18, "triangle", 0.12);
+    },
+    // Win: triumphant fanfare
+    win() {
+      const notes = [523, 659, 784, 1047, 784, 1047, 1319];
+      notes.forEach((f, i) => tone(i * 0.13, f, 0.16, "triangle", 0.12));
+      tone(notes.length * 0.13, 1568, 0.3, "triangle", 0.14);
+    },
+    // Shield: shimmering protective sound
+    shield() {
+      tone(0, 440, 0.12, "sine", 0.1, 880);
+      tone(0.06, 660, 0.12, "sine", 0.1, 1320);
+      tone(0.12, 880, 0.18, "sine", 0.1, 1760);
+    },
+    // Blip: soft UI tick
+    blip() {
+      tone(0, 380, 0.05, "sine", 0.06, 280);
+    }
+  };
 
-  gain.gain.setValueAtTime(gainLevel, now);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration / 1000);
-
-  osc.connect(gain);
-  gain.connect(audioContext.destination);
-
-  osc.start(now);
-  osc.stop(now + duration / 1000);
+  const fn = sounds[type];
+  if (fn) {
+    fn();
+  }
 }
 
 function handleOverlayAction() {

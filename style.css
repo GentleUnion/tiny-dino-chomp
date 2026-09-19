@@ -178,6 +178,50 @@ body {
   border: 2px solid #deb21b;
   border-radius: 50%;
   box-shadow: 0 0 10px rgba(255, 214, 89, 0.9);
+  position: relative;
+  overflow: visible;
+}
+
+/* Dino spikes along the top */
+.player::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 10px solid #f6b41f;
+  filter: drop-shadow(2px 0 0 #deb21b) drop-shadow(-2px 0 0 #deb21b);
+}
+
+/* Chomping mouth — the Pac-Man-style wedge */
+.player::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 11px solid transparent;
+  border-bottom: 11px solid transparent;
+  border-right: 16px solid #173152;
+  animation: chompMouth 0.4s ease-in-out infinite alternate;
+  z-index: 2;
+}
+
+@keyframes chompMouth {
+  from {
+    border-top-width: 3px;
+    border-bottom-width: 3px;
+  }
+  to {
+    border-top-width: 14px;
+    border-bottom-width: 14px;
+  }
 }
 
 .enemy {
