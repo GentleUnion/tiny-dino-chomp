@@ -8,6 +8,16 @@
   --danger: #ff6a80;
   --warn: #ffd66f;
   --tile: 46px;
+  --player-color: #ffd43f;
+  --player-border: #deb21b;
+  --player-size: 46px;
+  --growth-scale: 1;
+  --enemy-color: #ed4c68;
+  --enemy-border: #ff95a8;
+  --enemy-size: 46px;
+  --dino-color: #5b9cf5;
+  --dino-border: #ffce62;
+  --dino-size: 46px;
 }
 
 * {
@@ -126,6 +136,67 @@ body {
   background: linear-gradient(180deg, #8aff95, #51dd6e);
 }
 
+.btn-ai {
+  background: linear-gradient(180deg, #c79bff, #9b5cff);
+  color: #fff;
+}
+
+.btn-ai.active {
+  background: linear-gradient(180deg, #9b5cff, #6b1fff);
+  animation: aiPulse 0.8s ease-in-out infinite alternate;
+  color: #fff;
+}
+
+@keyframes aiPulse {
+  from { box-shadow: 0 0 4px rgba(155,92,255,0.5); }
+  to { box-shadow: 0 0 16px rgba(155,92,255,0.9); }
+}
+
+.btn-ai2 {
+  background: linear-gradient(180deg, #7fdfff, #3bb5e8);
+  color: #142236;
+}
+
+.btn-ai2.active {
+  background: linear-gradient(180deg, #3bb5e8, #1f8fc8);
+  animation: aiVsAiPulse 0.8s ease-in-out infinite alternate;
+  color: #fff;
+}
+
+@keyframes aiVsAiPulse {
+  from { box-shadow: 0 0 4px rgba(59,181,232,0.5); }
+  to { box-shadow: 0 0 16px rgba(59,181,232,0.9); }
+}
+
+.chaser-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.chaser-controls .chaser-label {
+  font-weight: 800;
+  color: #c5d8ef;
+  font-size: 14px;
+}
+
+.btn-chaser {
+  padding: 6px 12px !important;
+  font-size: 18px !important;
+  background: linear-gradient(180deg, #ffe066, #ffb733) !important;
+  border: 2px solid rgba(255, 200, 50, 0.6) !important;
+  min-width: 40px;
+}
+
+#chaser-count {
+  color: #ffd43f;
+  font-size: 18px;
+  min-width: 20px;
+  text-align: center;
+}
+
 .status-message {
   min-height: 22px;
   margin-bottom: 6px;
@@ -135,7 +206,49 @@ body {
 
 .board-wrap {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.zap-btn {
+  width: 56px;
+  border: 3px solid rgba(255, 221, 87, 0.8);
+  border-radius: 14px;
+  font-size: 28px;
+  font-weight: 900;
+  cursor: pointer;
+  color: #142236;
+  background: linear-gradient(180deg, #ffe666, #ffb733);
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  padding: 8px 4px;
+  box-shadow: 0 0 12px rgba(255, 200, 50, 0.4);
+}
+
+.zap-btn span {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.zap-btn:hover {
+  transform: scale(1.08);
+  filter: brightness(1.1);
+  box-shadow: 0 0 20px rgba(255, 200, 50, 0.7);
+}
+
+.zap-btn:active {
+  transform: scale(0.95);
+}
+
+.zap-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .grid {
@@ -168,18 +281,90 @@ body {
 }
 
 .dino {
-  background: radial-gradient(circle at 35% 35%, #fff3a8, #ffd76b 45%, #ff9f3f 100%);
-  border: 2px solid #ffce62;
+  background: radial-gradient(circle at 35% 35%, var(--dino-color), color-mix(in srgb, var(--dino-color) 60%, #ff9f3f) 100%);
+  border: 2px solid var(--dino-border);
+  font-size: calc(var(--dino-size) * 0.7);
   animation: bob 1s ease-in-out infinite alternate;
 }
 
+/* Rainbow dino variants */
+.dino-blue {
+  --dino-color: #5b9cf5;
+  --dino-border: #3d7fd9;
+}
+.dino-purple {
+  --dino-color: #a96bf5;
+  --dino-border: #8a4fd9;
+}
+.dino-teal {
+  --dino-color: #3fd9c4;
+  --dino-border: #28b8a5;
+}
+.dino-pink {
+  --dino-color: #f56bc9;
+  --dino-border: #d94fa8;
+}
+.dino-cyan {
+  --dino-color: #4fd9f5;
+  --dino-border: #34b8d9;
+}
+.dino-violet {
+  --dino-color: #7d6bf5;
+  --dino-border: #5d4fd9;
+}
+.dino-mint {
+  --dino-color: #6bf5a9;
+  --dino-border: #4fd98a;
+}
+.dino-coral {
+  --dino-color: #f56b8a;
+  --dino-border: #d94f6e;
+}
+.dino-sky {
+  --dino-color: #6bb5f5;
+  --dino-border: #4f95d9;
+}
+.dino-lavender {
+  --dino-color: #c96bf5;
+  --dino-border: #a84fd9;
+}
+
+.entrance {
+  background: radial-gradient(circle at 50% 50%, #2a6e4f, #184a33);
+  border: 2px solid #4fd49f;
+  animation: bob 1.4s ease-in-out infinite alternate;
+}
+
+.exit {
+  background: radial-gradient(circle at 50% 50%, #6b3fa0, #3d1f6b);
+  border: 2px solid #b67ff0;
+  animation: exitPulse 0.7s ease-in-out infinite alternate;
+}
+
+.entrance2 {
+  background: radial-gradient(circle at 50% 50%, #1d5a8a, #0e3a5e);
+  border: 2px solid #5fb8f0;
+  animation: bob 1.4s ease-in-out infinite alternate;
+}
+
+.exit2 {
+  background: radial-gradient(circle at 50% 50%, #c47a1a, #8a4e0e);
+  border: 2px solid #ffd966;
+  animation: exitPulse 0.7s ease-in-out infinite alternate;
+}
+
 .player {
-  background: radial-gradient(circle at 35% 35%, #fffba9, #ffd43f 60%, #f6b41f 100%);
-  border: 2px solid #deb21b;
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--player-color) 50%, #fff), var(--player-color) 60%, color-mix(in srgb, var(--player-color) 70%, #b8841f) 100%);
+  border: 2px solid var(--player-border);
   border-radius: 50%;
-  box-shadow: 0 0 10px rgba(255, 214, 89, 0.9);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--player-color) 90%, transparent);
+  font-size: calc(var(--player-size) * 0.7);
+  width: var(--player-size);
+  height: var(--player-size);
   position: relative;
   overflow: visible;
+  transform: scale(var(--growth-scale));
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Dino spikes along the top */
@@ -224,9 +409,103 @@ body {
   }
 }
 
+/* === GROWTH TIERS — the chomper gets bigger, buffer, and stronger === */
+
+/* Tier 1: Bulky — subtle glow boost */
+body.growth-1 .player {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--player-color) 100%, #ff8c00 30%);
+  border-width: 3px;
+}
+body.growth-1 .player::before {
+  border-bottom-width: 13px;
+  border-left-width: 8px;
+  border-right-width: 8px;
+  top: -10px;
+}
+
+/* Tier 2: Beefy — stronger aura, bigger spike, orange tint */
+body.growth-2 .player {
+  box-shadow: 0 0 18px color-mix(in srgb, var(--player-color) 90%, #ff6a00 40%), 0 0 6px #fff3 inset;
+  border-width: 3px;
+  border-color: color-mix(in srgb, var(--player-border) 50%, #ff8c00);
+}
+body.growth-2 .player::before {
+  border-bottom-width: 16px;
+  border-left-width: 9px;
+  border-right-width: 9px;
+  top: -12px;
+  filter: drop-shadow(2px 0 0 #deb21b) drop-shadow(-2px 0 0 #deb21b) drop-shadow(0 2px 3px rgba(255,140,0,0.5));
+}
+
+/* Tier 3: Mega — fiery aura, double spikes, pulsing glow */
+body.growth-3 .player {
+  box-shadow: 0 0 22px color-mix(in srgb, var(--player-color) 80%, #ff4500 50%), 0 0 10px rgba(255,200,0,0.4);
+  border-width: 4px;
+  border-color: color-mix(in srgb, var(--player-border) 30%, #ff6500);
+  animation: megaPulse 0.8s ease-in-out infinite alternate;
+}
+body.growth-3 .player::before {
+  border-bottom-width: 20px;
+  border-left-width: 11px;
+  border-right-width: 11px;
+  top: -15px;
+  filter: drop-shadow(2px 0 0 #deb21b) drop-shadow(-2px 0 0 #deb21b) drop-shadow(0 2px 4px rgba(255,100,0,0.6));
+}
+
+/* Tier 4: Colossus — blazing aura, massive spikes, rainbow shimmer */
+body.growth-4 .player {
+  box-shadow: 0 0 28px color-mix(in srgb, var(--player-color) 70%, #ff2000 60%), 0 0 14px rgba(255,215,0,0.5), 0 0 4px #fff inset;
+  border-width: 5px;
+  border-color: #ff8c00;
+  animation: colossusPulse 0.6s ease-in-out infinite alternate;
+}
+body.growth-4 .player::before {
+  border-bottom-width: 24px;
+  border-left-width: 13px;
+  border-right-width: 13px;
+  top: -18px;
+  border-bottom-color: #ff6a00;
+  filter: drop-shadow(2px 0 0 #deb21b) drop-shadow(-2px 0 0 #deb21b) drop-shadow(0 3px 5px rgba(255,80,0,0.7));
+}
+
+@keyframes megaPulse {
+  from { filter: brightness(1) saturate(1); }
+  to { filter: brightness(1.15) saturate(1.3); }
+}
+
+@keyframes colossusPulse {
+  from { filter: brightness(1) saturate(1.1) hue-rotate(0deg); }
+  to { filter: brightness(1.25) saturate(1.5) hue-rotate(10deg); }
+}
+
+/* Stunned: chomper gets dizzy and wobbles after being caught */
+body.stunned .player {
+  animation: dizzyWobble 0.25s ease-in-out infinite !important;
+  filter: saturate(0.5) brightness(0.85);
+}
+
+@keyframes dizzyWobble {
+  0% { transform: scale(var(--growth-scale)) rotate(-8deg) translateY(0); }
+  25% { transform: scale(var(--growth-scale)) rotate(6deg) translateY(-2px); }
+  50% { transform: scale(var(--growth-scale)) rotate(-6deg) translateY(1px); }
+  75% { transform: scale(var(--growth-scale)) rotate(8deg) translateY(-1px); }
+  100% { transform: scale(var(--growth-scale)) rotate(-8deg) translateY(0); }
+}
+
 .enemy {
-  background: radial-gradient(circle at 40% 30%, #ffb6bc, #ed4c68 60%, #9d1e3a 100%);
-  border: 2px solid #ff95a8;
+  background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--enemy-color) 40%, #fff), var(--enemy-color) 60%, color-mix(in srgb, var(--enemy-color) 60%, #6b1530) 100%);
+  border: 2px solid var(--enemy-border);
+  font-size: calc(var(--enemy-size) * 0.7);
+}
+
+/* Rival chompers — AI competitors that also eat dinos */
+.rival {
+  background: radial-gradient(circle at 35% 35%, #6be5ff, #2a9fd6 60%, #1a5f8a 100%);
+  border: 2px solid #8ff0ff;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  box-shadow: 0 0 8px rgba(107, 229, 255, 0.6);
+  animation: bob 1s ease-in-out infinite alternate;
 }
 
 .cell.hit {
@@ -237,6 +516,8 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 10;
+  overflow: visible;
 }
 
 .spark {
@@ -245,6 +526,7 @@ body {
   height: 9px;
   border-radius: 50%;
   animation: sparkle 450ms ease-out forwards;
+  transform: translate(-50%, -50%);
 }
 
 .spark.chomp {
@@ -257,6 +539,46 @@ body {
 
 .spark.celebrate {
   background: #8dffbb;
+}
+
+.spark.implosion {
+  background: #7ad6ff;
+  width: 6px;
+  height: 6px;
+  animation: implode 320ms ease-in forwards;
+}
+
+.spark.explosion {
+  background: #ffd76b;
+  width: 14px;
+  height: 14px;
+  animation: explode 500ms ease-out forwards;
+  box-shadow: 0 0 8px rgba(255,200,0,0.6);
+}
+
+/* Big boom ring — expanding shockwave for portal explosions */
+.boom-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 4px solid #ffd76b;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.1);
+  opacity: 1;
+  z-index: 11;
+  animation: boomRing 600ms ease-out forwards;
+}
+
+@keyframes boomRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 1;
+    border-width: 6px;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.5);
+    opacity: 0;
+    border-width: 1px;
+  }
 }
 
 .touch-controls {
@@ -320,6 +642,11 @@ body {
   to { transform: translateY(2px) scale(1.04); }
 }
 
+@keyframes exitPulse {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.06); filter: brightness(1.3); }
+}
+
 @keyframes hitPulse {
   from { transform: scale(1); }
   to { transform: scale(1.18); }
@@ -328,6 +655,34 @@ body {
 @keyframes sparkle {
   0% { transform: translate(0, 0) scale(1); opacity: 1; }
   100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+@keyframes implode {
+  0% {
+    transform: translate(var(--ix, 30px), var(--iy, 30px)) scale(1.2);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(0.1);
+    opacity: 0;
+  }
+}
+
+@keyframes explode {
+  0% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.4);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -353,4 +708,86 @@ body {
   .help-text {
     font-size: 0.9rem;
   }
+}
+
+.customizer {
+  margin-top: 16px;
+  padding: 20px;
+  background: linear-gradient(180deg, #274569, #1a2f4a);
+  border: 2px solid rgba(206, 227, 255, 0.65);
+  border-radius: 16px;
+}
+
+.customizer.hidden {
+  display: none;
+}
+
+.customizer h2 {
+  margin: 0 0 4px;
+}
+
+.customizer-sub {
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.custom-group {
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(183, 214, 255, 0.2);
+}
+
+.custom-group:last-of-type {
+  border-bottom: none;
+}
+
+.custom-group h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: #ffe89a;
+}
+
+.custom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.custom-row label {
+  width: 50px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.custom-row input[type="color"] {
+  width: 40px;
+  height: 30px;
+  border: 2px solid rgba(183, 214, 255, 0.4);
+  border-radius: 6px;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+}
+
+.custom-row input[type="range"] {
+  flex: 1;
+  cursor: pointer;
+  accent-color: #67f5a8;
+}
+
+.custom-row span {
+  width: 28px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.custom-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
 }

@@ -3,93 +3,279 @@ const TILE = {
   WALL: 1,
   DINO: 2,
   PLAYER_START: 3,
-  ENEMY_START: 4
+  ENEMY_START: 4,
+  ENTRANCE: 5,
+  EXIT: 6,
+  ENTRANCE2: 7,
+  EXIT2: 8,
+  RIVAL_START: 9
 };
 
 const levels = [
   {
     number: 1,
     name: "Tiny Triceratops Trail",
-    enemySpeed: 760,
+    enemySpeed: 800,
     layout: [
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 3, 0, 2, 0, 0, 0, 2, 0, 1],
-      [1, 0, 1, 0, 0, 1, 0, 0, 0, 1],
-      [1, 0, 0, 0, 1, 0, 0, 1, 0, 1],
-      [1, 0, 1, 0, 0, 0, 1, 0, 0, 1],
-      [1, 0, 0, 2, 1, 0, 0, 0, 2, 1],
-      [1, 0, 1, 0, 0, 1, 0, 1, 0, 1],
-      [1, 0, 0, 0, 0, 0, 0, 0, 4, 1],
-      [1, 2, 0, 1, 0, 0, 1, 0, 0, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 8, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 7, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
     ]
   },
   {
     number: 2,
     name: "Raptor Ridge Run",
-    enemySpeed: 660,
+    enemySpeed: 700,
     layout: [
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 3, 0, 1, 0, 0, 1, 2, 0, 1],
-      [1, 0, 0, 1, 0, 1, 1, 0, 0, 1],
-      [1, 1, 0, 0, 0, 1, 0, 0, 1, 1],
-      [1, 0, 0, 1, 0, 0, 0, 1, 0, 1],
-      [1, 0, 1, 1, 2, 1, 0, 1, 0, 1],
-      [1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-      [1, 1, 0, 1, 0, 0, 0, 1, 4, 1],
-      [1, 2, 0, 1, 0, 1, 2, 0, 0, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 8, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+      [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
     ]
   },
   {
     number: 3,
     name: "Stegosaurus Stomp",
-    enemySpeed: 560,
+    enemySpeed: 600,
     layout: [
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 3, 0, 1, 0, 0, 1, 2, 0, 1],
-      [1, 1, 0, 1, 0, 1, 1, 0, 0, 1],
-      [1, 0, 0, 1, 0, 0, 0, 0, 1, 1],
-      [1, 0, 1, 1, 1, 1, 0, 1, 0, 1],
-      [1, 0, 0, 2, 0, 0, 0, 1, 0, 1],
-      [1, 1, 0, 1, 0, 1, 1, 1, 0, 1],
-      [1, 0, 0, 1, 0, 0, 0, 2, 4, 1],
-      [1, 2, 1, 0, 0, 1, 0, 0, 2, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 8, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 7, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
     ]
   },
   {
     number: 4,
     name: "T-Rex Treasure Maze",
-    enemySpeed: 500,
+    enemySpeed: 540,
     layout: [
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 3, 0, 1, 0, 1, 0, 2, 0, 1],
-      [1, 0, 0, 1, 0, 1, 0, 1, 0, 1],
-      [1, 0, 1, 1, 0, 0, 0, 1, 0, 1],
-      [1, 0, 1, 0, 1, 1, 0, 1, 0, 1],
-      [1, 0, 0, 0, 1, 2, 0, 0, 0, 1],
-      [1, 1, 1, 0, 1, 0, 1, 1, 0, 1],
-      [1, 2, 0, 0, 0, 0, 0, 1, 4, 1],
-      [1, 0, 0, 1, 1, 1, 0, 0, 2, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 8, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 7, 1],
+      [1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
     ]
   },
   {
     number: 5,
     name: "Brontosaurus Star Lab",
+    enemySpeed: 480,
+    layout: [
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 8, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 7, 1],
+      [1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    ]
+  },
+  {
+    number: 6,
+    name: "Bonus: Crystal Caverns",
     enemySpeed: 440,
     layout: [
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      [1, 3, 0, 1, 0, 1, 0, 2, 0, 1],
-      [1, 1, 0, 1, 0, 1, 0, 1, 0, 1],
-      [1, 0, 0, 1, 0, 0, 0, 1, 0, 1],
-      [1, 0, 1, 1, 1, 1, 0, 1, 0, 1],
-      [1, 0, 2, 0, 0, 1, 0, 0, 0, 1],
-      [1, 1, 0, 1, 0, 1, 1, 1, 0, 1],
-      [1, 2, 0, 1, 0, 0, 0, 1, 4, 1],
-      [1, 0, 0, 1, 1, 1, 2, 0, 2, 1],
-      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 8, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 1],
+      [1, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    ]
+  },
+  {
+    number: 7,
+    name: "Bonus: Volcano Dash",
+    enemySpeed: 420,
+    layout: [
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 8, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 5, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 7, 1],
+      [1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    ]
+  },
+  {
+    number: 8,
+    name: "Bonus: Deep Sea Run",
+    enemySpeed: 400,
+    layout: [
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 8, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    ]
+  },
+  {
+    number: 9,
+    name: "Bonus: Rainbow Galaxy",
+    enemySpeed: 380,
+    layout: [
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 8, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    ]
+  },
+  {
+    number: 10,
+    name: "Bonus: The Mega Finale",
+    enemySpeed: 360,
+    layout: [
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [1, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 8, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 2, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 2, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 2, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
     ]
   }
 ];
@@ -102,6 +288,10 @@ const evolutionStages = [
   { name: "Dino Legend", emoji: "🌟", chompRange: 3, enemySlowMs: 220, scoreBonus: 2, shieldCharges: 1 }
 ];
 
+// Growth tiers: every N dinos eaten, the chomper grows bigger & stronger
+// Each tier bumps visual scale and grants +1 chomp range (capped by evolution)
+const GROWTH_THRESHOLDS = [3, 6, 10, 15]; // eat this many dinos → next tier
+
 const state = {
   phase: "ready",
   currentLevelIndex: 0,
@@ -109,11 +299,17 @@ const state = {
   score: 0,
   lives: 3,
   maxLives: 4,
+  playthrough: 0, // 0 = first run, increases each time you beat level 100
   map: [],
   dinosTotal: 0,
   dinosCollected: 0,
+  growthLevel: 0,
   player: { row: 0, col: 0, startRow: 0, startCol: 0 },
-  enemy: { row: 0, col: 0, startRow: 0, startCol: 0 },
+  enemies: [], // array of robot chasers { row, col, startRow, startCol, active }
+  rivals: [], // AI competitor chompers that also eat dinos
+  rivalTimer: null,
+  entrances: [{ row: 0, col: 0 }, { row: 0, col: 0 }],
+  exits: [{ row: 0, col: 0 }, { row: 0, col: 0 }],
   enemyTimer: null,
   overlayAction: null,
   shieldCharges: 0
@@ -126,6 +322,7 @@ const ui = {
   dinosLeft: document.getElementById("dinos-left"),
   levelLabel: document.getElementById("level-label"),
   evolutionLabel: document.getElementById("evolution-label"),
+  growthLabel: document.getElementById("growth-label"),
   progressFill: document.getElementById("progress-fill"),
   status: document.getElementById("status-message"),
   overlay: document.getElementById("overlay"),
@@ -135,7 +332,25 @@ const ui = {
   effectsLayer: document.getElementById("effects-layer"),
   startBtn: document.getElementById("start-btn"),
   pauseBtn: document.getElementById("pause-btn"),
-  restartBtn: document.getElementById("restart-btn")
+  restartBtn: document.getElementById("restart-btn"),
+  aiBtn: document.getElementById("ai-btn"),
+  aiVsAiBtn: document.getElementById("ai-vs-ai-btn"),
+  zapBtn: document.getElementById("zap-btn"),
+  addChaserBtn: document.getElementById("add-chaser-btn"),
+  removeChaserBtn: document.getElementById("remove-chaser-btn"),
+  chaserCount: document.getElementById("chaser-count"),
+  customizer: document.getElementById("customizer"),
+  playerColor: document.getElementById("player-color"),
+  playerSize: document.getElementById("player-size"),
+  playerSizeVal: document.getElementById("player-size-val"),
+  enemyColor: document.getElementById("enemy-color"),
+  enemySize: document.getElementById("enemy-size"),
+  enemySizeVal: document.getElementById("enemy-size-val"),
+  dinoColor: document.getElementById("dino-color"),
+  dinoSize: document.getElementById("dino-size"),
+  dinoSizeVal: document.getElementById("dino-size-val"),
+  customizeDone: document.getElementById("customize-done"),
+  customizeReset: document.getElementById("customize-reset")
 };
 
 let audioContext = null;
@@ -145,11 +360,211 @@ function cloneLayout(layout) {
 }
 
 function currentLevel() {
-  return levels[state.currentLevelIndex];
+  // Levels 0-9 are hand-crafted; 10-99 are procedurally generated (cached)
+  if (state.currentLevelIndex < levels.length) {
+    return levels[state.currentLevelIndex];
+  }
+  // Cache generated levels so they don't change on every call
+  if (!state._generatedCache) {
+    state._generatedCache = {};
+  }
+  if (!state._generatedCache[state.currentLevelIndex]) {
+    state._generatedCache[state.currentLevelIndex] = generateLevel(state.currentLevelIndex);
+  }
+  return state._generatedCache[state.currentLevelIndex];
+}
+
+// ============================================================
+// PROCEDURAL LEVEL GENERATION — levels 11 through 100
+// Each generated level gets progressively harder:
+//   - faster robot chaser
+//   - more walls
+//   - more rival chompers (every 5 levels)
+//   - bigger maps on milestone levels (25, 50, 75, 100)
+// Difficulty also scales with the playthrough counter (replays)
+// ============================================================
+
+function generateLevel(index) {
+  const levelNumber = index + 1; // 11..100
+  const playthrough = state.playthrough || 0; // 0 on first run, 1+ on replays
+
+  // Map size: milestone levels get bigger
+  let rows = 16;
+  let cols = 20;
+  if (levelNumber >= 25) { rows = 18; cols = 22; }
+  if (levelNumber >= 50) { rows = 20; cols = 24; }
+  if (levelNumber >= 75) { rows = 22; cols = 26; }
+
+  // Wall density increases with level number
+  let wallChance = 0.08 + (levelNumber - 10) * 0.004;
+  wallChance += playthrough * 0.02;
+  wallChance = Math.min(wallChance, 0.22); // cap
+
+  // Robot speed: faster on higher levels
+  let enemySpeed = Math.max(800 - (levelNumber - 10) * 25 - playthrough * 50, 180);
+
+  // Rival chompers: one every 5 levels, plus extra on replays
+  let rivalCount = Math.floor((levelNumber - 10) / 5);
+  rivalCount = Math.min(rivalCount + playthrough, 4);
+
+  // Robot chasers: start with 1, add more on higher levels
+  let robotCount = 1 + Math.floor((levelNumber - 11) / 6);
+  robotCount = Math.min(robotCount + Math.floor(playthrough / 2), 5);
+
+  // Build the layout
+  const layout = [];
+  for (let r = 0; r < rows; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      // Border walls
+      if (r === 0 || r === rows - 1 || c === 0 || c === cols - 1) {
+        row.push(1);
+      } else {
+        row.push(Math.random() < wallChance ? 1 : 0);
+      }
+    }
+    layout.push(row);
+  }
+
+  // Ensure connectivity: carve horizontal & vertical corridors through walls
+  // Horizontal corridor at middle row
+  const midRow = Math.floor(rows / 2);
+  for (let c = 1; c < cols - 1; c++) {
+    if (Math.random() < 0.7) layout[midRow][c] = 0;
+  }
+  // Vertical corridor at middle col
+  const midCol = Math.floor(cols / 2);
+  for (let r = 1; r < rows - 1; r++) {
+    if (Math.random() < 0.7) layout[r][midCol] = 0;
+  }
+  // Extra random corridors
+  const extraCorridors = 2 + Math.floor(levelNumber / 20);
+  for (let i = 0; i < extraCorridors; i++) {
+    const cr = 1 + Math.floor(Math.random() * (rows - 2));
+    for (let c = 1; c < cols - 1; c++) {
+      if (Math.random() < 0.5) layout[cr][c] = 0;
+    }
+  }
+
+  // Guarantee a clear L-shaped path from top-left to bottom-right
+  // so the robot can always reach the player
+  const pathRow = rows - 2;
+  const pathCol = 1;
+  // Clear a horizontal corridor along the bottom row
+  for (let c = 1; c < cols - 1; c++) {
+    layout[pathRow][c] = 0;
+  }
+  // Clear a vertical corridor along the left column
+  for (let r = 1; r < rows - 1; r++) {
+    layout[r][pathCol] = 0;
+  }
+
+  // Player start: top-left area
+  layout[1][1] = 3;
+
+  // Robot starts: first in bottom-right, more scattered around
+  layout[rows - 2][cols - 2] = 4; // ENEMY_START
+  // Additional robots on higher levels
+  const robotCornerPositions = [
+    [rows - 2, 2],          // bottom-left
+    [1, cols - 2],          // top-right
+    [Math.floor(rows / 2), cols - 2], // middle-right
+    [Math.floor(rows / 2), 2],       // middle-left
+  ];
+  for (let i = 1; i < robotCount && i <= 4; i++) {
+    const pos = robotCornerPositions[i - 1];
+    if (layout[pos[0]][pos[1]] === 0) {
+      layout[pos[0]][pos[1]] = 4; // ENEMY_START
+    }
+  }
+
+  // Entrance (top-left) and exit (bottom-right)
+  layout[1][2] = 5;
+  layout[rows - 2][cols - 3] = 6;
+
+  // Second entrance/exit on bigger maps
+  if (rows >= 18) {
+    layout[1][cols - 3] = 7;
+    layout[rows - 2][2] = 8;
+  }
+
+  // Rival starts: scattered in the middle
+  const rivalPositions = [];
+  let placedRivals = 0;
+  let attempts = 0;
+  while (placedRivals < rivalCount && attempts < 100) {
+    const rr = 2 + Math.floor(Math.random() * (rows - 4));
+    const rc = 2 + Math.floor(Math.random() * (cols - 4));
+    if (layout[rr][rc] === 0) {
+      layout[rr][rc] = 9;
+      rivalPositions.push({ row: rr, col: rc });
+      placedRivals++;
+    }
+    attempts++;
+  }
+
+  // Place dinos: number scales with level
+  const dinoCount = 8 + Math.floor(levelNumber / 3) + playthrough * 3;
+  let placedDinos = 0;
+  attempts = 0;
+  while (placedDinos < dinoCount && attempts < 300) {
+    const dr = 1 + Math.floor(Math.random() * (rows - 2));
+    const dc = 1 + Math.floor(Math.random() * (cols - 2));
+    if (layout[dr][dc] === 0) {
+      layout[dr][dc] = 2;
+      placedDinos++;
+    }
+    attempts++;
+  }
+
+  const names = [
+    "Fossil Frenzy", "Cretaceous Chaos", "Jurassic Jungle", "Raptor Rampage",
+    "Dino Dominion", "Prehistoric Panic", "Mesozoic Mayhem", "Tyranno Terror",
+    "Stego Storm", "Ptero Peril", "Bronto Blitz", "Ankylo Assault",
+    "Carno Craziness", "Mega Moss", "Volcano Venture", "Tar Pit Trouble",
+    "Extinction Event", "Dawn of Dinos", "Stone Age Scramble", "Reptile Rush"
+  ];
+  const pickName = names[(levelNumber - 11) % names.length];
+
+  return {
+    number: levelNumber,
+    name: `${pickName} ${levelNumber}`,
+    enemySpeed: enemySpeed,
+    layout: layout
+  };
 }
 
 function currentEvolution() {
   return evolutionStages[state.evolutionIndex];
+}
+
+// How many growth tiers the chomper has reached this level (0 = smallest)
+function currentGrowthTier() {
+  let tier = 0;
+  for (const threshold of GROWTH_THRESHOLDS) {
+    if (state.dinosCollected >= threshold) {
+      tier++;
+    }
+  }
+  return Math.min(tier, GROWTH_THRESHOLDS.length);
+}
+
+// Chomp range = evolution base + growth bonus (capped)
+function currentChompRange() {
+  const base = currentEvolution().chompRange;
+  return Math.min(base + currentGrowthTier(), 5);
+}
+
+// Apply growth tier as a CSS scale on the player cell + intensity class
+function updateGrowthVisuals() {
+  const tier = currentGrowthTier();
+  const root = document.documentElement;
+  // Visual scale: tier 0 = 1.0, tier 4 = 1.28
+  root.style.setProperty("--growth-scale", String(1 + tier * 0.07));
+
+  // Update body class so CSS can add "muscles" per tier
+  document.body.classList.remove("growth-0", "growth-1", "growth-2", "growth-3", "growth-4");
+  document.body.classList.add(`growth-${tier}`);
 }
 
 function resetRunState() {
@@ -158,7 +573,11 @@ function resetRunState() {
   state.evolutionIndex = 0;
   state.score = 0;
   state.lives = 3;
+  state.playthrough = 0;
+  state._generatedCache = {}; // clear generated level cache
   state.shieldCharges = currentEvolution().shieldCharges;
+  state.growthLevel = 0;
+  updateGrowthVisuals();
   loadLevel(0);
   stopEnemyLoop();
   setStatus("Press Play to begin your dino adventure!");
@@ -172,6 +591,8 @@ function loadLevel(levelIndex) {
   state.map = cloneLayout(level.layout);
   state.dinosTotal = 0;
   state.dinosCollected = 0;
+  state.enemies = [];
+  state.rivals = [];
 
   for (let row = 0; row < state.map.length; row++) {
     for (let col = 0; col < state.map[row].length; col++) {
@@ -187,16 +608,36 @@ function loadLevel(levelIndex) {
         state.map[row][col] = TILE.PATH;
       }
       if (tile === TILE.ENEMY_START) {
-        state.enemy.row = row;
-        state.enemy.col = col;
-        state.enemy.startRow = row;
-        state.enemy.startCol = col;
+        state.enemies.push({ row, col, startRow: row, startCol: col, active: true });
         state.map[row][col] = TILE.PATH;
+      }
+      if (tile === TILE.RIVAL_START) {
+        state.rivals.push({ row, col, startRow: row, startCol: col });
+        state.map[row][col] = TILE.PATH;
+      }
+      if (tile === TILE.ENTRANCE) {
+        state.entrances[0].row = row;
+        state.entrances[0].col = col;
+      }
+      if (tile === TILE.EXIT) {
+        state.exits[0].row = row;
+        state.exits[0].col = col;
+      }
+      if (tile === TILE.ENTRANCE2) {
+        state.entrances[1].row = row;
+        state.entrances[1].col = col;
+      }
+      if (tile === TILE.EXIT2) {
+        state.exits[1].row = row;
+        state.exits[1].col = col;
       }
     }
   }
 
   state.shieldCharges = currentEvolution().shieldCharges;
+  state.growthLevel = 0;
+  updateGrowthVisuals();
+  updateChaserCount();
 }
 
 function setStatus(message) {
@@ -207,14 +648,27 @@ function updateHud() {
   const level = currentLevel();
   const evo = currentEvolution();
   const livesHearts = "❤️".repeat(Math.max(0, state.lives));
+  const tierNames = ["Tiny", "Bulky", "Beefy", "Mega", "Colossus"];
+  const tier = currentGrowthTier();
+  const muscleEmojis = ["", "💪", "💪💪", "💪💪💪", "🔥💪💪💪🔥"];
+
   ui.score.textContent = state.score;
   ui.lives.textContent = livesHearts || "💔";
   ui.dinosLeft.textContent = String(Math.max(0, state.dinosTotal - state.dinosCollected));
-  ui.levelLabel.textContent = `${level.number} · ${level.name}`;
+  const ptLabel = state.playthrough > 0 ? ` [Run ${state.playthrough + 1}]` : "";
+  ui.levelLabel.textContent = `${level.number} · ${level.name}${ptLabel}`;
   ui.evolutionLabel.textContent = `${evo.emoji} ${evo.name}${state.shieldCharges ? ` · Shield ${state.shieldCharges}` : ""}`;
+
+  // Growth indicator
+  const growthEl = document.getElementById("growth-label");
+  if (growthEl) {
+    growthEl.textContent = `${muscleEmojis[tier] || ""} ${tierNames[tier]} (Range ${currentChompRange()})`;
+  }
 
   const progress = state.dinosTotal === 0 ? 0 : Math.round((state.dinosCollected / state.dinosTotal) * 100);
   ui.progressFill.style.width = `${progress}%`;
+
+  updateChaserCount();
 }
 
 function showOverlay(title, text, actionLabel, onAction) {
@@ -245,16 +699,54 @@ function drawGrid() {
 
       if (row === state.player.row && col === state.player.col) {
         cell.classList.add("player");
-      } else if (row === state.enemy.row && col === state.enemy.col) {
-        cell.classList.add("enemy");
-        cell.textContent = "🤖";
-      } else if (tile === TILE.WALL) {
-        cell.classList.add("wall");
-      } else if (tile === TILE.DINO) {
-        cell.classList.add("dino");
-        cell.textContent = "🦕";
       } else {
-        cell.classList.add("path");
+        let isEnemy = false;
+        for (const enemy of state.enemies) {
+          if (enemy.active && enemy.row === row && enemy.col === col) {
+            cell.classList.add("enemy");
+            cell.textContent = "🤖";
+            isEnemy = true;
+            break;
+          }
+        }
+        let isRival = false;
+        if (!isEnemy) {
+          for (const rival of state.rivals) {
+            if (rival.row === row && rival.col === col) {
+              cell.classList.add("rival");
+              cell.textContent = "🦖";
+              isRival = true;
+              break;
+            }
+          }
+        }
+        if (!isRival) {
+          if (tile === TILE.WALL) {
+            cell.classList.add("wall");
+          } else if (tile === TILE.DINO) {
+            // Assign a stable random color variant based on position
+            const dinoColors = ["dino-blue", "dino-purple", "dino-teal", "dino-pink",
+              "dino-cyan", "dino-violet", "dino-mint", "dino-coral",
+              "dino-sky", "dino-lavender"];
+            const colorIdx = (row * 7 + col * 13) % dinoColors.length;
+            cell.classList.add("dino", dinoColors[colorIdx]);
+            cell.textContent = "🦕";
+          } else if (tile === TILE.ENTRANCE) {
+            cell.classList.add("entrance");
+            cell.textContent = "🚪";
+          } else if (tile === TILE.EXIT) {
+            cell.classList.add("exit");
+            cell.textContent = "🌀";
+          } else if (tile === TILE.ENTRANCE2) {
+            cell.classList.add("entrance2");
+            cell.textContent = "🏰";
+          } else if (tile === TILE.EXIT2) {
+            cell.classList.add("exit2");
+            cell.textContent = "⭐";
+          } else {
+            cell.classList.add("path");
+          }
+        }
       }
 
       rowEl.appendChild(cell);
@@ -268,6 +760,10 @@ function stopEnemyLoop() {
   if (state.enemyTimer) {
     clearInterval(state.enemyTimer);
     state.enemyTimer = null;
+  }
+  if (state.rivalTimer) {
+    clearInterval(state.rivalTimer);
+    state.rivalTimer = null;
   }
 }
 
@@ -283,6 +779,114 @@ function startEnemyLoop() {
   const speedByProgress = Math.max(level.enemySpeed - state.dinosCollected * 20, 260);
   const interval = speedByProgress + evo.enemySlowMs;
   state.enemyTimer = setInterval(moveEnemy, interval);
+
+  // Rival chompers move slightly slower than the robot chaser
+  if (state.rivals.length > 0) {
+    const rivalInterval = Math.max(interval + 200, 500);
+    state.rivalTimer = setInterval(moveRivals, rivalInterval);
+  }
+}
+
+// Move all rival chompers — they seek dinos using BFS
+function moveRivals() {
+  if (state.phase !== "playing") {
+    return;
+  }
+
+  for (const rival of state.rivals) {
+    const move = findRivalBestMove(rival);
+    if (move) {
+      rival.row = move.row;
+      rival.col = move.col;
+
+      // Rival eats dino if it steps on one
+      if (state.map[rival.row][rival.col] === TILE.DINO) {
+        state.map[rival.row][rival.col] = TILE.PATH;
+        state.dinosCollected++;
+        spawnSparks(rival.row, rival.col, "chomp", 5);
+        addScore(0); // update HUD (no score for rival eating)
+      }
+    }
+  }
+
+  drawGrid();
+  updateHud();
+  completeLevelIfNeeded();
+}
+
+// BFS: find nearest dino for a rival, return the next step
+function findRivalBestMove(rival) {
+  const startR = rival.row;
+  const startC = rival.col;
+  const pr = state.player.row;
+  const pc = state.player.col;
+
+  const directions = [
+    { dr: -1, dc: 0 },
+    { dr: 0, dc: -1 },
+    { dr: 1, dc: 0 },
+    { dr: 0, dc: 1 }
+  ];
+
+  const queue = [{ row: startR, col: startC, nextRow: null, nextCol: null }];
+  const visited = new Set([`${startR},${startC}`]);
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+
+    if (state.map[current.row][current.col] === TILE.DINO) {
+      if (current.nextRow === null) {
+        return null; // already standing on a dino? shouldn't happen
+      }
+      return { row: current.nextRow, col: current.nextCol };
+    }
+
+    for (const dir of directions) {
+      const nr = current.row + dir.dr;
+      const nc = current.col + dir.dc;
+      const key = `${nr},${nc}`;
+
+      if (visited.has(key) || !isInside(nr, nc)) {
+        continue;
+      }
+      if (state.map[nr][nc] === TILE.WALL) {
+        continue;
+      }
+      // Rivals avoid all robot chasers
+      let blockedByEnemy = false;
+      for (const enemy of state.enemies) {
+        if (enemy.active && enemy.row === nr && enemy.col === nc) {
+          blockedByEnemy = true;
+          break;
+        }
+      }
+      if (blockedByEnemy) {
+        continue;
+      }
+      // Rivals avoid the player
+      if (nr === pr && nc === pc) {
+        continue;
+      }
+      // Rivals avoid each other
+      let blockedByRival = false;
+      for (const other of state.rivals) {
+        if (other !== rival && other.row === nr && other.col === nc) {
+          blockedByRival = true;
+          break;
+        }
+      }
+      if (blockedByRival) {
+        continue;
+      }
+
+      visited.add(key);
+      const nextRow = current.nextRow === null ? nr : current.nextRow;
+      const nextCol = current.nextCol === null ? nc : current.nextCol;
+      queue.push({ row: nr, col: nc, nextRow, nextCol });
+    }
+  }
+
+  return null; // no dino reachable — rival stays put
 }
 
 function isInside(row, col) {
@@ -308,10 +912,27 @@ function collectDino(row, col) {
 
   state.map[row][col] = TILE.PATH;
   state.dinosCollected++;
+
+  // Check if the chomper just grew a tier
+  const prevTier = state.growthLevel;
+  const newTier = currentGrowthTier();
+  state.growthLevel = newTier;
+  updateGrowthVisuals();
+
   const gain = 1 + currentEvolution().scoreBonus;
   addScore(gain);
   spawnSparks(row, col, "chomp", 7);
-  playSound("chomp");
+
+  if (newTier > prevTier) {
+    // Growth burst! Chomper just got bigger & stronger
+    spawnSparks(state.player.row, state.player.col, "explosion", 16);
+    playSound("grow");
+    const tierName = ["Tiny", "Bulky", "Beefy", "Mega", "Colossus"][newTier];
+    setStatus(`💪 GROWTH! You're now ${tierName}! Chomp range increased!`);
+  } else {
+    playSound("chomp");
+  }
+
   startEnemyLoop();
   return true;
 }
@@ -326,6 +947,24 @@ function maybeUseShield() {
   updateHud();
   playSound("shield");
   return true;
+}
+
+// Stun: chomper gets dizzy and can't move briefly after getting caught
+let stunTimer = null;
+
+function stunPlayer(durationMs) {
+  document.body.classList.add("stunned");
+  if (stunTimer) {
+    clearTimeout(stunTimer);
+  }
+  stunTimer = setTimeout(() => {
+    document.body.classList.remove("stunned");
+    stunTimer = null;
+  }, durationMs);
+}
+
+function isStunned() {
+  return document.body.classList.contains("stunned");
 }
 
 function damagePlayer(message) {
@@ -348,11 +987,26 @@ function damagePlayer(message) {
     return;
   }
 
+  // Don't wipe ALL growth — just drop one tier (knocked down a step)
+  state.growthLevel = Math.max(0, state.growthLevel - 1);
+  updateGrowthVisuals();
+
+  // Brief dizzy stun: chomper can't move for ~1s, wobbles in place
+  stunPlayer(900);
+
   state.player.row = state.player.startRow;
   state.player.col = state.player.startCol;
-  state.enemy.row = state.enemy.startRow;
-  state.enemy.col = state.enemy.startCol;
-  setStatus(message);
+  // Reset all enemies to start positions
+  for (const enemy of state.enemies) {
+    enemy.row = enemy.startRow;
+    enemy.col = enemy.startCol;
+  }
+  // Reset rivals to start positions too
+  for (const rival of state.rivals) {
+    rival.row = rival.startRow;
+    rival.col = rival.startCol;
+  }
+  setStatus(`${message} You dropped a growth tier — eat more dinos to bulk back up!`);
   updateHud();
   drawGrid();
 }
@@ -367,8 +1021,11 @@ function completeLevelIfNeeded() {
   spawnSparks(state.player.row, state.player.col, "celebrate", 18);
 
   const nextLevelIndex = state.currentLevelIndex + 1;
-  if (nextLevelIndex >= levels.length) {
-    endGame(true);
+  const MAX_LEVEL = 100; // level 100 = index 99
+
+  // Beat level 100 → replay loop with higher difficulty
+  if (nextLevelIndex >= MAX_LEVEL) {
+    triggerReplay();
     return;
   }
 
@@ -381,10 +1038,38 @@ function completeLevelIfNeeded() {
   const evolved = currentEvolution().name;
   state.lives = Math.min(state.maxLives, state.lives + 1);
 
+  // "Exchange places" — if rivals were present, note the role swap
+  const hadRivals = state.rivals.length > 0;
+  const exchangeMsg = hadRivals
+    ? " 🔄 You exchanged places with the rival chompers — new positions next level!"
+    : "";
+
+  // Special messages for milestone transitions
+  const isBonusTransition = nextLevelIndex === 5;
+  const isProceduralStart = nextLevelIndex === levels.length; // first generated level
+  // Get next level info (cached for generated levels)
+  const savedIdx = state.currentLevelIndex;
+  state.currentLevelIndex = nextLevelIndex;
+  const nextLevel = currentLevel();
+  state.currentLevelIndex = savedIdx;
+
+  let transitionTitle;
+  let transitionText;
+  if (isBonusTransition) {
+    transitionTitle = `Level 5 Complete! Bonus levels unlocked! 🌟`;
+    transitionText = `You beat the main game! Now try 5 BONUS levels — bigger, faster, wilder! You evolved to ${evolved}! Chomp range: ${currentEvolution().chompRange}.${exchangeMsg}`;
+  } else if (isProceduralStart) {
+    transitionTitle = `Level ${currentLevel().number} Complete! 🎉 Infinite Mode!`;
+    transitionText = `You cleared all hand-crafted levels! Now entering INFINITE MODE — levels keep going all the way to 100! Each level is randomly generated and harder than the last. You evolved to ${evolved}!${exchangeMsg}`;
+  } else {
+    transitionTitle = `Level ${currentLevel().number} Complete! 🎉`;
+    transitionText = `You evolved from ${previousEvolution} to ${evolved}! New chomp range: ${currentEvolution().chompRange}.${exchangeMsg}`;
+  }
+
   showOverlay(
-    `Level ${currentLevel().number} Complete! 🎉`,
-    `You evolved from ${previousEvolution} to ${evolved}! New chomp range: ${currentEvolution().chompRange}.`,
-    `Go to Level ${levels[nextLevelIndex].number}`,
+    transitionTitle,
+    transitionText,
+    `Go to Level ${nextLevel.number}`,
     () => {
       hideOverlay();
       state.phase = "playing";
@@ -393,36 +1078,80 @@ function completeLevelIfNeeded() {
       drawGrid();
       setStatus("Awesome! New level, new powers. Keep chomping!");
       startEnemyLoop();
+      // If AI was playing, resume it on the new level
+      if (AI.active) {
+        aiTick();
+      }
     }
   );
+
+  // AI auto-advances through level transition overlays
+  if (AI.active) {
+    setTimeout(() => {
+      if (AI.active && state.phase === "transition") {
+        handleOverlayAction();
+      }
+    }, 300);
+  }
+
+  updateHud();
+}
+
+// Replay loop — after beating level 100, restart from level 1 with higher difficulty
+function triggerReplay() {
+  stopEnemyLoop();
+  playSound("win");
+  spawnSparks(state.player.row, state.player.col, "celebrate", 30);
+
+  state.playthrough++;
+  const pt = state.playthrough;
+
+  showOverlay(
+    `🏆 LEVEL 100 CONQUERED! Playthrough ${pt + 1}!`,
+    `Liam, you beat ALL 100 levels! You're a true Dino Legend! Score: ${state.score}. Ready for an even HARDER run? Playthrough ${pt + 1} starts now — everything is faster and tougher!`,
+    `Start Playthrough ${pt + 1}`,
+    () => {
+      hideOverlay();
+      // Keep score, but restart from level 1 with higher difficulty
+      state.currentLevelIndex = 0;
+      state._generatedCache = {}; // clear generated level cache for new playthrough
+      state.lives = Math.min(state.maxLives, state.lives + 1);
+      state.phase = "playing";
+      loadLevel(0);
+      updateHud();
+      drawGrid();
+      setStatus(`Playthrough ${pt + 1}! Everything is harder now. Good luck!`);
+      startEnemyLoop();
+      if (AI.active) {
+        aiTick();
+      }
+    }
+  );
+
+  // Show the customizer after conquering level 100
+  ui.customizer.classList.remove("hidden");
+
+  // AI auto-advances through the replay overlay
+  if (AI.active) {
+    setTimeout(() => {
+      if (AI.active && state.phase !== "playing") {
+        handleOverlayAction();
+      }
+    }, 500);
+  }
 
   updateHud();
 }
 
 function endGame(victory) {
   stopEnemyLoop();
-  state.phase = victory ? "victory" : "gameover";
+  aiStop();
+  state.phase = "gameover";
 
-  if (victory) {
-    setStatus("You completed every level! Dino legend unlocked!");
-    showOverlay(
-      "Dino Champion! 🏆",
-      `Liam, you cleared all ${levels.length} levels with a score of ${state.score}!`,
-      "Play Again",
-      () => {
-        hideOverlay();
-        resetRunState();
-        startPlaying();
-      }
-    );
-    playSound("win");
-    return;
-  }
-
-  setStatus("Game over. You're brave—try again!");
+  setStatus("Game over. You're brave — try again!");
   showOverlay(
     "Game Over 💥",
-    "No worries! Hit restart and try a new dinosaur strategy.",
+    `No worries! You reached level ${state.currentLevelIndex + 1} with a score of ${state.score}. Hit restart and try again!`,
     "Try Again",
     () => {
       hideOverlay();
@@ -430,6 +1159,7 @@ function endGame(victory) {
       startPlaying();
     }
   );
+  playSound("gameover");
 }
 
 function startPlaying() {
@@ -454,7 +1184,12 @@ function togglePause() {
   if (state.phase === "playing") {
     state.phase = "paused";
     stopEnemyLoop();
-    setStatus("Paused. Press P or Play to continue.");
+    if (AI.active) {
+      aiStop();
+      setStatus("🧠 AI paused. Click AI Play to resume.");
+    } else {
+      setStatus("Paused. Press P or Play to continue.");
+    }
     return;
   }
 
@@ -467,6 +1202,11 @@ function togglePause() {
 
 function attemptMove(direction) {
   if (state.phase !== "playing") {
+    return;
+  }
+
+  if (isStunned()) {
+    setStatus("😵 Dizzy! You can't move yet — shake it off!");
     return;
   }
 
@@ -490,16 +1230,60 @@ function attemptMove(direction) {
     return;
   }
 
+  // Can't walk onto a rival chomper
+  for (const rival of state.rivals) {
+    if (rival.row === targetRow && rival.col === targetCol) {
+      setStatus("Bump! A rival chomper is in the way!");
+      playSound("blip");
+      return;
+    }
+  }
+
+  // Can't walk onto a robot chaser — it blocks the path like a wall
+  for (const enemy of state.enemies) {
+    if (enemy.active && enemy.row === targetRow && enemy.col === targetCol) {
+      setStatus("Bump! A robot is in the way! Zap it instead!");
+      playSound("blip");
+      return;
+    }
+  }
+
   state.player.row = targetRow;
   state.player.col = targetCol;
+
+  // Step on an exit → teleport to the opposite entrance
+  for (let i = 0; i < state.exits.length; i++) {
+    if (targetRow === state.exits[i].row && targetCol === state.exits[i].col) {
+      const dest = state.entrances[(i + 1) % state.entrances.length];
+      // Safety: never warp into a wall — fall back to the matching entrance
+      const finalDest = isBlocked(dest.row, dest.col) ? state.entrances[i] : dest;
+      // Implosion: chomper gets sucked INTO the exit portal (tight, fast inward pull)
+      spawnSparks(targetRow, targetCol, "implosion", 16);
+      spawnBoomRing(targetRow, targetCol, "blue");
+      state.player.row = finalDest.row;
+      state.player.col = finalDest.col;
+      // Big explosion: chomper bursts OUT of the entrance portal (huge, dramatic)
+      spawnSparks(finalDest.row, finalDest.col, "explosion", 24);
+      spawnBoomRing(finalDest.row, finalDest.col, "gold");
+      setStatus("Warp! You zoomed across the map!");
+      playSound("warp");
+      drawGrid();
+      updateHud();
+      return;
+    }
+  }
 
   const gotDino = collectDino(targetRow, targetCol);
   if (gotDino) {
     setStatus("Yum! Nice chomp!");
   }
 
-  if (state.player.row === state.enemy.row && state.player.col === state.enemy.col) {
-    damagePlayer("Ouch! The dino-bot caught you.");
+  // Check collision with any active enemy
+  for (const enemy of state.enemies) {
+    if (enemy.active && state.player.row === enemy.row && state.player.col === enemy.col) {
+      damagePlayer("Ouch! The dino-bot caught you.");
+      break;
+    }
   }
 
   drawGrid();
@@ -512,7 +1296,12 @@ function doChomp() {
     return;
   }
 
-  const range = currentEvolution().chompRange;
+  if (isStunned()) {
+    setStatus("😵 Too dizzy to chomp! Wait a sec...");
+    return;
+  }
+
+  const range = currentChompRange();
   let chomped = 0;
 
   for (let row = state.player.row - range; row <= state.player.row + range; row++) {
@@ -540,29 +1329,150 @@ function doChomp() {
   completeLevelIfNeeded();
 }
 
+// Add a new robot chaser at a random open position
+function addChaser() {
+  if (state.phase !== "playing") {
+    setStatus("Start the game first!");
+    return;
+  }
+  const activeCount = state.enemies.filter((e) => e.active).length;
+  if (activeCount >= 10) {
+    setStatus("Max 10 chasers at once! That's plenty of robots!");
+    return;
+  }
+
+  // Find a random open tile far from the player
+  const rows = state.map.length;
+  const cols = state.map[0].length;
+  let placed = false;
+  for (let i = 0; i < 100 && !placed; i++) {
+    const r = 1 + Math.floor(Math.random() * (rows - 2));
+    const c = 1 + Math.floor(Math.random() * (cols - 2));
+    if (state.map[r][c] === TILE.PATH) {
+      // Make sure it's not on the player or another enemy
+      if (r === state.player.row && c === state.player.col) continue;
+      let onEnemy = false;
+      for (const e of state.enemies) {
+        if (e.active && e.row === r && e.col === c) { onEnemy = true; break; }
+      }
+      if (onEnemy) continue;
+
+      // Reuse an inactive enemy slot if available, otherwise add new
+      let enemy = state.enemies.find((e) => !e.active);
+      if (enemy) {
+        enemy.row = r;
+        enemy.col = c;
+        enemy.startRow = r;
+        enemy.startCol = c;
+        enemy.active = true;
+      } else {
+        state.enemies.push({ row: r, col: c, startRow: r, startCol: c, active: true });
+      }
+      placed = true;
+      spawnSparks(r, c, "explosion", 12);
+      playSound("hit");
+      setStatus(`🤖 Added a chaser! ${activeCount + 1} robots on the map!`);
+      drawGrid();
+      updateChaserCount();
+    }
+  }
+}
+
+// Remove (deactivate) the closest active robot chaser
+function removeChaser() {
+  if (state.phase !== "playing") {
+    setStatus("Start the game first!");
+    return;
+  }
+  const active = state.enemies.filter((e) => e.active);
+  if (active.length === 0) {
+    setStatus("No chasers to remove! Add some with ➕ if you feel lonely!");
+    return;
+  }
+
+  // Remove the one farthest from the player (least threatening)
+  active.sort((a, b) => {
+    const da = Math.abs(a.row - state.player.row) + Math.abs(a.col - state.player.col);
+    const db = Math.abs(b.row - state.player.row) + Math.abs(b.col - state.player.col);
+    return db - da;
+  });
+  active[0].active = false;
+  spawnSparks(active[0].row, active[0].col, "implosion", 10);
+  setStatus(`👋 Removed a chaser! ${active.length - 1} robots left.`);
+  drawGrid();
+  updateChaserCount();
+}
+
+function updateChaserCount() {
+  const count = state.enemies.filter((e) => e.active).length;
+  if (ui.chaserCount) {
+    ui.chaserCount.textContent = count;
+  }
+}
+
+// Zap — kills one active robot chaser with an explosion effect
+function zapEnemy() {
+  if (state.phase !== "playing") {
+    return;
+  }
+
+  // Find active enemies
+  const activeEnemies = state.enemies.filter((e) => e.active);
+  if (activeEnemies.length === 0) {
+    setStatus("No robots to zap!");
+    return;
+  }
+
+  // Kill a random one (prefer the closest to the player for usefulness)
+  activeEnemies.sort((a, b) => {
+    const da = Math.abs(a.row - state.player.row) + Math.abs(a.col - state.player.col);
+    const db = Math.abs(b.row - state.player.row) + Math.abs(b.col - state.player.col);
+    return da - db;
+  });
+  const target = activeEnemies[0];
+  target.active = false;
+
+  // Big explosion effect at the robot's position
+  spawnSparks(target.row, target.col, "explosion", 20);
+  playSound("hit");
+  addScore(5);
+  setStatus("⚡ ZAP! You fried a robot chaser! +5 points!");
+  drawGrid();
+  updateHud();
+  updateChaserCount();
+}
+
 function moveEnemy() {
   if (state.phase !== "playing") {
     return;
   }
 
-  const next = findEnemyNextStep();
-  if (!next) {
-    return;
+  let anyCollision = false;
+
+  for (const enemy of state.enemies) {
+    if (!enemy.active) continue;
+    const next = findEnemyNextStep(enemy);
+    if (!next) {
+      continue;
+    }
+    enemy.row = next.row;
+    enemy.col = next.col;
+
+    if (enemy.row === state.player.row && enemy.col === state.player.col) {
+      anyCollision = true;
+    }
   }
 
-  state.enemy.row = next.row;
-  state.enemy.col = next.col;
-
-  if (state.enemy.row === state.player.row && state.enemy.col === state.player.col) {
+  if (anyCollision) {
     damagePlayer("The dino-bot tagged you. Try a different path!");
   }
 
   drawGrid();
 }
 
-function findEnemyNextStep() {
-  const queue = [{ row: state.enemy.row, col: state.enemy.col }];
-  const visited = new Set([`${state.enemy.row},${state.enemy.col}`]);
+function findEnemyNextStep(enemy) {
+  const queue = [{ row: enemy.row, col: enemy.col }];
+  const visited = new Set([`${enemy.row},${enemy.col}`]);
   const parent = new Map();
 
   const directions = [
@@ -587,6 +1497,31 @@ function findEnemyNextStep() {
         continue;
       }
 
+      // Robot chaser doesn't walk onto rival chompers
+      let blockedByRival = false;
+      for (const rival of state.rivals) {
+        if (rival.row === nextRow && rival.col === nextCol) {
+          blockedByRival = true;
+          break;
+        }
+      }
+      if (blockedByRival) {
+        continue;
+      }
+
+      // Don't walk onto other active enemies
+      let blockedByEnemy = false;
+      for (const other of state.enemies) {
+        if (other === enemy || !other.active) continue;
+        if (other.row === nextRow && other.col === nextCol) {
+          blockedByEnemy = true;
+          break;
+        }
+      }
+      if (blockedByEnemy) {
+        continue;
+      }
+
       visited.add(key);
       parent.set(key, `${current.row},${current.col}`);
       queue.push({ row: nextRow, col: nextCol });
@@ -595,12 +1530,15 @@ function findEnemyNextStep() {
 
   const targetKey = `${state.player.row},${state.player.col}`;
   if (!visited.has(targetKey)) {
-    return null;
+    // BFS failed — no connected path to the player (common on generated maps).
+    // Fall back to a greedy move: step toward the player along the axis
+    // that reduces distance the most, as long as the tile is walkable.
+    return greedyStepToward(enemy);
   }
 
   let stepKey = targetKey;
   let previous = parent.get(stepKey);
-  while (previous && previous !== `${state.enemy.row},${state.enemy.col}`) {
+  while (previous && previous !== `${enemy.row},${enemy.col}`) {
     stepKey = previous;
     previous = parent.get(stepKey);
   }
@@ -609,29 +1547,121 @@ function findEnemyNextStep() {
   return { row, col };
 }
 
+// Greedy fallback: try to step toward the player without BFS.
+// Used when the robot can't find a connected path (generated maps with random walls).
+function greedyStepToward(enemy) {
+  const pr = state.player.row;
+  const pc = state.player.col;
+
+  // Try the axis with the largest gap first, then the other
+  const dr = pr - enemy.row;
+  const dc = pc - enemy.col;
+
+  const candidates = [];
+  if (Math.abs(dr) >= Math.abs(dc)) {
+    if (dr !== 0) candidates.push([enemy.row + Math.sign(dr), enemy.col]);
+    if (dc !== 0) candidates.push([enemy.row, enemy.col + Math.sign(dc)]);
+  } else {
+    if (dc !== 0) candidates.push([enemy.row, enemy.col + Math.sign(dc)]);
+    if (dr !== 0) candidates.push([enemy.row + Math.sign(dr), enemy.col]);
+  }
+
+  for (const [nr, nc] of candidates) {
+    if (!isInside(nr, nc) || isBlocked(nr, nc)) continue;
+    // Don't step onto other enemies
+    let blocked = false;
+    for (const other of state.enemies) {
+      if (other === enemy || !other.active) continue;
+      if (other.row === nr && other.col === nc) { blocked = true; break; }
+    }
+    if (blocked) continue;
+    // Don't step onto rivals
+    for (const rival of state.rivals) {
+      if (rival.row === nr && rival.col === nc) { blocked = true; break; }
+    }
+    if (blocked) continue;
+    return { row: nr, col: nc };
+  }
+
+  return null; // truly stuck
+}
+
 function spawnSparks(row, col, type, count) {
   const firstCell = ui.grid.querySelector(".cell");
   if (!firstCell) {
     return;
   }
 
+  // Calculate the grid's offset within the board-wrap (effects-layer's parent)
+  const gridRect = ui.grid.getBoundingClientRect();
+  const boardRect = ui.effectsLayer.parentElement.getBoundingClientRect();
+  const gridOffsetX = gridRect.left - boardRect.left;
+  const gridOffsetY = gridRect.top - boardRect.top;
+
   const size = firstCell.offsetWidth;
-  const centerX = col * size + size / 2;
-  const centerY = row * size + size / 2;
+  // Position sparks at the center of the target cell, accounting for grid offset
+  const centerX = gridOffsetX + col * size + size / 2;
+  const centerY = gridOffsetY + row * size + size / 2;
 
   for (let i = 0; i < count; i++) {
     const spark = document.createElement("div");
     spark.className = `spark ${type}`;
     spark.style.left = `${centerX}px`;
     spark.style.top = `${centerY}px`;
-    spark.style.setProperty("--dx", `${(Math.random() - 0.5) * 52}px`);
-    spark.style.setProperty("--dy", `${(Math.random() - 0.5) * 52}px`);
+
+    if (type === "implosion") {
+      // Sparks start far away and converge inward toward the portal
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      const distance = 42 + Math.random() * 18;
+      spark.style.setProperty("--ix", `${Math.cos(angle) * distance}px`);
+      spark.style.setProperty("--iy", `${Math.sin(angle) * distance}px`);
+    } else if (type === "explosion") {
+      // Sparks burst outward — bigger spread than celebrate
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const distance = 55 + Math.random() * 35;
+      spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+      spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+    } else {
+      // Default celebrate/chomp/damage: random outward scatter
+      spark.style.setProperty("--dx", `${(Math.random() - 0.5) * 52}px`);
+      spark.style.setProperty("--dy", `${(Math.random() - 0.5) * 52}px`);
+    }
 
     ui.effectsLayer.appendChild(spark);
     setTimeout(() => {
       spark.remove();
-    }, 460);
+    }, 600);
   }
+}
+
+// Spawn an expanding shockwave ring — the "BOOM" visual for portal explosions
+function spawnBoomRing(row, col, color) {
+  const firstCell = ui.grid.querySelector(".cell");
+  if (!firstCell) {
+    return;
+  }
+
+  const gridRect = ui.grid.getBoundingClientRect();
+  const boardRect = ui.effectsLayer.parentElement.getBoundingClientRect();
+  const gridOffsetX = gridRect.left - boardRect.left;
+  const gridOffsetY = gridRect.top - boardRect.top;
+  const size = firstCell.offsetWidth;
+
+  const ring = document.createElement("div");
+  ring.className = "boom-ring";
+  ring.style.left = `${gridOffsetX + col * size + size / 2}px`;
+  ring.style.top = `${gridOffsetY + row * size + size / 2}px`;
+  ring.style.width = `${size}px`;
+  ring.style.height = `${size}px`;
+
+  if (color === "blue") {
+    ring.style.borderColor = "#7ad6ff";
+  }
+
+  ui.effectsLayer.appendChild(ring);
+  setTimeout(() => {
+    ring.remove();
+  }, 700);
 }
 
 function ensureAudio() {
@@ -731,6 +1761,20 @@ function playSound(type) {
     // Blip: soft UI tick
     blip() {
       tone(0, 380, 0.05, "sine", 0.06, 280);
+    },
+    // Warp: teleport zwoop — rising then falling sweep
+    warp() {
+      tone(0, 200, 0.12, "sine", 0.12, 1200);
+      tone(0.1, 1200, 0.15, "sine", 0.1, 150);
+      noiseBurst(0.05, 0.1, 0.04, 2000);
+    },
+    // Grow: power-up surge — ascending tones with shimmer
+    grow() {
+      tone(0, 330, 0.08, "triangle", 0.1, 660);
+      tone(0.07, 440, 0.08, "triangle", 0.1, 880);
+      tone(0.14, 660, 0.08, "triangle", 0.1, 1320);
+      tone(0.21, 880, 0.2, "triangle", 0.14, 1760);
+      noiseBurst(0.18, 0.06, 0.03, 3000);
     }
   };
 
@@ -753,6 +1797,328 @@ function handleOverlayAction() {
   }
 }
 
+// ============================================================
+// AI AUTO-PLAY — the brain that plays the game by itself
+// ============================================================
+const AI = {
+  active: false,
+  vsAi: false, // AI vs AI mode — two AIs battle
+  timer: null,
+  interval: 90, // ms between moves — very fast!
+};
+
+function aiToggle() {
+  if (AI.active) {
+    aiStop();
+    setStatus("🧠 AI turned off. You're back in control!");
+  } else {
+    ensureAudio();
+    if (audioContext && audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+    // If not currently playing, start the game
+    if (state.phase !== "playing") {
+      if (state.phase === "victory" || state.phase === "gameover") {
+        resetRunState();
+      }
+      state.phase = "playing";
+      drawGrid();
+      updateHud();
+      startEnemyLoop();
+    }
+    aiStart();
+  }
+}
+
+function aiStart() {
+  AI.active = true;
+  ui.aiBtn.classList.add("active");
+  ui.aiBtn.textContent = "🧠 AI On";
+  setStatus("🧠 AI is playing! Sit back and watch the brain work!");
+  aiTick();
+}
+
+function aiStop() {
+  AI.active = false;
+  AI.vsAi = false;
+  if (AI.timer) {
+    clearTimeout(AI.timer);
+    AI.timer = null;
+  }
+  ui.aiBtn.classList.remove("active");
+  ui.aiBtn.textContent = "🧠 AI Play";
+  ui.aiVsAiBtn.classList.remove("active");
+  ui.aiVsAiBtn.textContent = "🤖 AI vs AI";
+}
+
+// AI vs AI — the AI plays as you, AND rival chompers compete to eat dinos too
+function aiVsAiToggle() {
+  if (AI.vsAi) {
+    aiStop();
+    setStatus("🤖 AI vs AI turned off.");
+    return;
+  }
+
+  // Stop regular AI if running
+  if (AI.active) {
+    aiStop();
+  }
+
+  ensureAudio();
+  if (audioContext && audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+
+  // Start the game if needed
+  if (state.phase !== "playing") {
+    if (state.phase === "victory" || state.phase === "gameover") {
+      resetRunState();
+    }
+    state.phase = "playing";
+    drawGrid();
+    updateHud();
+    startEnemyLoop();
+  }
+
+  AI.vsAi = true;
+  AI.active = true;
+  ui.aiVsAiBtn.classList.add("active");
+  ui.aiVsAiBtn.textContent = "🤖 AI vs AI On";
+
+  // Spawn rival chompers if there are none
+  if (state.rivals.length === 0) {
+    spawnRivals(2);
+  }
+
+  setStatus("🤖 AI vs AI! Your AI chomper races the rival AI chompers — who eats more dinos?");
+  aiTick();
+}
+
+// Spawn rival chompers at random open positions
+function spawnRivals(count) {
+  const rows = state.map.length;
+  const cols = state.map[0].length;
+  let placed = 0;
+  let attempts = 0;
+  while (placed < count && attempts < 150) {
+    const r = 1 + Math.floor(Math.random() * (rows - 2));
+    const c = 1 + Math.floor(Math.random() * (cols - 2));
+    if (state.map[r][c] !== TILE.PATH) { attempts++; continue; }
+    if (r === state.player.row && c === state.player.col) { attempts++; continue; }
+    let onEnemy = false;
+    for (const e of state.enemies) {
+      if (e.active && e.row === r && e.col === c) { onEnemy = true; break; }
+    }
+    if (onEnemy) { attempts++; continue; }
+    let onRival = false;
+    for (const rv of state.rivals) {
+      if (rv.row === r && rv.col === c) { onRival = true; break; }
+    }
+    if (onRival) { attempts++; continue; }
+
+    state.rivals.push({ row: r, col: c, startRow: r, startCol: c });
+    spawnSparks(r, c, "celebrate", 8);
+    placed++;
+    attempts++;
+  }
+
+  // Restart the enemy loop to include rivals
+  startEnemyLoop();
+  drawGrid();
+}
+
+// Main AI brain tick — called repeatedly
+function aiTick() {
+  if (!AI.active) {
+    return;
+  }
+
+  // Stop if game ended or paused
+  if (state.phase !== "playing") {
+    aiStop();
+    setStatus("🧠 AI stopped — game ended or paused.");
+    return;
+  }
+
+  if (isStunned()) {
+    // Wait for stun to wear off
+    AI.timer = setTimeout(aiTick, AI.interval);
+    return;
+  }
+
+  // 0. Emergency: if a robot is right next to us (distance 1), zap it!
+  const activeEnemies = state.enemies.filter((e) => e.active);
+  if (activeEnemies.length > 0) {
+    activeEnemies.sort((a, b) => {
+      const da = Math.abs(a.row - state.player.row) + Math.abs(a.col - state.player.col);
+      const db = Math.abs(b.row - state.player.row) + Math.abs(b.col - state.player.col);
+      return da - db;
+    });
+    const dist = Math.abs(activeEnemies[0].row - state.player.row) +
+                 Math.abs(activeEnemies[0].col - state.player.col);
+    if (dist <= 1) {
+      zapEnemy();
+      AI.timer = setTimeout(aiTick, AI.interval);
+      return;
+    }
+  }
+
+  // 1. Find the nearest dino and move TOWARD it — walk onto it to eat
+  const move = aiFindBestMove();
+  if (move) {
+    attemptMove(move);
+  } else {
+    // No reachable dinos — maybe we need to use a portal or just wait
+    // Try a random valid move to unstick
+    const dirs = ["up", "down", "left", "right"];
+    // Shuffle directions for more natural movement
+    const shuffled = dirs.slice().sort(() => Math.random() - 0.5);
+    for (const d of shuffled) {
+      const delta = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[d];
+      const tr = state.player.row + delta[0];
+      const tc = state.player.col + delta[1];
+      if (isBlocked(tr, tc)) continue;
+      // Don't walk onto enemies or rivals
+      let blocked = false;
+      for (const enemy of state.enemies) {
+        if (enemy.active && enemy.row === tr && enemy.col === tc) { blocked = true; break; }
+      }
+      if (blocked) continue;
+      for (const rival of state.rivals) {
+        if (rival.row === tr && rival.col === tc) { blocked = true; break; }
+      }
+      if (blocked) continue;
+      attemptMove(d);
+      break;
+    }
+  }
+
+  AI.timer = setTimeout(aiTick, AI.interval);
+}
+
+// BFS to find the nearest dino, return the first move direction toward it.
+// The AI walks directly onto dino tiles to eat them — it NEVER chomps from distance.
+function aiFindBestMove() {
+  const startR = state.player.row;
+  const startC = state.player.col;
+
+  const directions = [
+    { dr: -1, dc: 0, name: "up" },
+    { dr: 0, dc: -1, name: "left" },
+    { dr: 1, dc: 0, name: "down" },
+    { dr: 0, dc: 1, name: "right" },
+  ];
+
+  // BFS: find nearest dino tile that's walkable
+  const queue = [{ row: startR, col: startC, dir: null, dist: 0 }];
+  const visited = new Set([`${startR},${startC}`]);
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+
+    // Found a dino! Return the first move direction that leads here
+    if (state.map[current.row][current.col] === TILE.DINO) {
+      return current.dir;
+    }
+
+    for (const dir of directions) {
+      const nr = current.row + dir.dr;
+      const nc = current.col + dir.dc;
+      const key = `${nr},${nc}`;
+
+      if (visited.has(key) || !isInside(nr, nc)) {
+        continue;
+      }
+
+      // Don't walk into walls
+      if (state.map[nr][nc] === TILE.WALL) {
+        continue;
+      }
+
+      // Don't step directly onto any active enemy
+      let blockedByEnemy = false;
+      for (const enemy of state.enemies) {
+        if (enemy.active && enemy.row === nr && enemy.col === nc) {
+          blockedByEnemy = true;
+          break;
+        }
+      }
+      if (blockedByEnemy) {
+        continue;
+      }
+
+      // Don't step onto a rival chomper
+      let blockedByRival = false;
+      for (const rival of state.rivals) {
+        if (rival.row === nr && rival.col === nc) {
+          blockedByRival = true;
+          break;
+        }
+      }
+      if (blockedByRival) {
+        continue;
+      }
+
+      visited.add(key);
+      const firstDir = current.dir || dir.name;
+      queue.push({ row: nr, col: nc, dir: firstDir, dist: current.dist + 1 });
+    }
+  }
+
+  // No dino reachable by normal walking — try heading toward a portal exit
+  // to teleport and reach dinos on the other side of the map
+  for (let i = 0; i < state.exits.length; i++) {
+    const exit = state.exits[i];
+    const exitDist = Math.abs(startR - exit.row) + Math.abs(startC - exit.col);
+    if (exitDist > 0) {
+      // BFS toward the exit tile specifically
+      const exitQueue = [{ row: startR, col: startC, dir: null }];
+      const exitVisited = new Set([`${startR},${startC}`]);
+
+      while (exitQueue.length > 0) {
+        const cur = exitQueue.shift();
+        if (cur.row === exit.row && cur.col === exit.col && cur.dir) {
+          return cur.dir;
+        }
+
+        for (const dir of directions) {
+          const nr = cur.row + dir.dr;
+          const nc = cur.col + dir.dc;
+          const key = `${nr},${nc}`;
+
+          if (exitVisited.has(key) || !isInside(nr, nc)) {
+            continue;
+          }
+          if (state.map[nr][nc] === TILE.WALL) {
+            continue;
+          }
+          if (nr === er && nc === ec) {
+            continue;
+          }
+
+          // Don't step onto a rival chomper
+          let blockedByRival = false;
+          for (const rival of state.rivals) {
+            if (rival.row === nr && rival.col === nc) {
+              blockedByRival = true;
+              break;
+            }
+          }
+          if (blockedByRival) {
+            continue;
+          }
+
+          exitVisited.add(key);
+          const firstDir = cur.dir || dir.name;
+          exitQueue.push({ row: nr, col: nc, dir: firstDir });
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
 function bindEvents() {
   ui.startBtn.addEventListener("click", () => {
     ensureAudio();
@@ -772,8 +2138,32 @@ function bindEvents() {
 
   ui.restartBtn.addEventListener("click", () => {
     ensureAudio();
+    aiStop();
     resetRunState();
     startPlaying();
+  });
+
+  ui.aiBtn.addEventListener("click", () => {
+    aiToggle();
+  });
+
+  ui.aiVsAiBtn.addEventListener("click", () => {
+    aiVsAiToggle();
+  });
+
+  ui.zapBtn.addEventListener("click", () => {
+    ensureAudio();
+    zapEnemy();
+  });
+
+  ui.addChaserBtn.addEventListener("click", () => {
+    ensureAudio();
+    addChaser();
+  });
+
+  ui.removeChaserBtn.addEventListener("click", () => {
+    ensureAudio();
+    removeChaser();
   });
 
   ui.overlayAction.addEventListener("click", handleOverlayAction);
@@ -799,6 +2189,12 @@ function bindEvents() {
 
     if (key === "p") {
       togglePause();
+      event.preventDefault();
+      return;
+    }
+
+    if (key === "z") {
+      zapEnemy();
       event.preventDefault();
       return;
     }
@@ -830,13 +2226,63 @@ function bindEvents() {
       event.preventDefault();
     }
   });
+
+  // Customizer: apply changes live
+  function applyCustomization() {
+    const root = document.documentElement;
+    root.style.setProperty("--player-color", ui.playerColor.value);
+    root.style.setProperty("--player-border", shadeColor(ui.playerColor.value, -20));
+    root.style.setProperty("--player-size", ui.playerSize.value + "px");
+    ui.playerSizeVal.textContent = ui.playerSize.value;
+
+    root.style.setProperty("--enemy-color", ui.enemyColor.value);
+    root.style.setProperty("--enemy-border", shadeColor(ui.enemyColor.value, 20));
+    root.style.setProperty("--enemy-size", ui.enemySize.value + "px");
+    ui.enemySizeVal.textContent = ui.enemySize.value;
+
+    root.style.setProperty("--dino-color", ui.dinoColor.value);
+    root.style.setProperty("--dino-border", shadeColor(ui.dinoColor.value, -15));
+    root.style.setProperty("--dino-size", ui.dinoSize.value + "px");
+    ui.dinoSizeVal.textContent = ui.dinoSize.value;
+  }
+
+  ui.playerColor.addEventListener("input", applyCustomization);
+  ui.playerSize.addEventListener("input", applyCustomization);
+  ui.enemyColor.addEventListener("input", applyCustomization);
+  ui.enemySize.addEventListener("input", applyCustomization);
+  ui.dinoColor.addEventListener("input", applyCustomization);
+  ui.dinoSize.addEventListener("input", applyCustomization);
+
+  ui.customizeDone.addEventListener("click", () => {
+    ui.customizer.classList.add("hidden");
+    setStatus("Customized! Looking cool!");
+  });
+
+  ui.customizeReset.addEventListener("click", () => {
+    ui.playerColor.value = "#ffd43f";
+    ui.playerSize.value = 46;
+    ui.enemyColor.value = "#ed4c68";
+    ui.enemySize.value = 46;
+    ui.dinoColor.value = "#5b9cf5";
+    ui.dinoSize.value = 46;
+    applyCustomization();
+  });
+}
+
+// Helper: lighten/darken a hex color by a percentage
+function shadeColor(hex, percent) {
+  const num = parseInt(hex.replace("#", ""), 16);
+  const r = Math.max(0, Math.min(255, (num >> 16) + Math.round(255 * percent / 100)));
+  const g = Math.max(0, Math.min(255, ((num >> 8) & 0xff) + Math.round(255 * percent / 100)));
+  const b = Math.max(0, Math.min(255, (num & 0xff) + Math.round(255 * percent / 100)));
+  return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
 }
 
 bindEvents();
 resetRunState();
 showOverlay(
   "Welcome, Liam! 🦖",
-  "Collect all dinos in each maze. Press Space to CHOMP nearby dinos and evolve every level!",
+  "Collect all dinos in each maze. Press Space to CHOMP nearby dinos! Each dino you eat makes your chomper BIGGER and STRONGER — grow from Tiny to Colossus! Watch out for rival chompers 🦖 that compete for dinos, and the robot chaser 🤖 that hunts you down! Evolve every level for even more power!",
   "Start Adventure",
   () => {
     hideOverlay();

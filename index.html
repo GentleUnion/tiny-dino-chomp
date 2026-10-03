@@ -17,6 +17,7 @@
       <div class="hud-card"><span>Score</span><strong id="score">0</strong></div>
       <div class="hud-card"><span>Level</span><strong id="level-label">1 · Tiny Triceratops Trail</strong></div>
       <div class="hud-card"><span>Evolution</span><strong id="evolution-label">Hatchling</strong></div>
+      <div class="hud-card"><span>Growth</span><strong id="growth-label">Tiny (Range 1)</strong></div>
       <div class="hud-card"><span>Lives</span><strong id="lives">❤️❤️❤️</strong></div>
       <div class="hud-card"><span>Dinos Left</span><strong id="dinos-left">0</strong></div>
     </section>
@@ -31,6 +32,15 @@
       <button id="start-btn" class="btn btn-primary">▶ Play</button>
       <button id="pause-btn" class="btn">⏸ Pause</button>
       <button id="restart-btn" class="btn">↺ Restart</button>
+      <button id="ai-btn" class="btn btn-ai">🧠 AI Play</button>
+      <button id="ai-vs-ai-btn" class="btn btn-ai2">🤖 AI vs AI</button>
+    </section>
+
+    <section class="chaser-controls">
+      <span class="chaser-label">🤖 Chasers:</span>
+      <button id="remove-chaser-btn" class="btn btn-chaser" title="Remove a robot chaser">➖</button>
+      <strong id="chaser-count">0</strong>
+      <button id="add-chaser-btn" class="btn btn-chaser" title="Add a robot chaser">➕</button>
     </section>
 
     <div id="status-message" class="status-message" role="status"></div>
@@ -38,6 +48,7 @@
     <section class="board-wrap">
       <div id="grid" class="grid" role="grid" aria-label="Game board"></div>
       <div id="effects-layer" class="effects-layer" aria-hidden="true"></div>
+      <button id="zap-btn" class="zap-btn" title="Zap one robot chaser!">⚡<br><span>ZAP!</span></button>
     </section>
 
     <section class="touch-controls" aria-label="Touch controls">
@@ -48,13 +59,62 @@
       <button data-direction="down" class="touch-btn">⬇</button>
     </section>
 
-    <p class="help-text">Move: Arrow keys / WASD · Chomp: Space / Enter · Pause: P</p>
+    <p class="help-text">Move: Arrow keys / WASD · Chomp: Space / Enter · Pause: P · Zap a robot: Z or ⚡ button · Add/remove chasers: ➕/➖ · AI vs AI: watch two AIs battle! · Eat dinos to GROW! · Watch out for rival chompers 🦖 and robot chasers 🤖!</p>
+
+    <section id="customizer" class="customizer hidden">
+      <h2>Customize Your Game!</h2>
+      <p class="customizer-sub">You conquered all 100 levels! Now make it your own.</p>
+
+      <div class="custom-group">
+        <h3>Player (Dino)</h3>
+        <div class="custom-row">
+          <label>Color</label>
+          <input type="color" id="player-color" value="#ffd43f" />
+        </div>
+        <div class="custom-row">
+          <label>Size</label>
+          <input type="range" id="player-size" min="34" max="58" value="46" />
+          <span id="player-size-val">46</span>
+        </div>
+      </div>
+
+      <div class="custom-group">
+        <h3>Chaser (Robot)</h3>
+        <div class="custom-row">
+          <label>Color</label>
+          <input type="color" id="enemy-color" value="#ed4c68" />
+        </div>
+        <div class="custom-row">
+          <label>Size</label>
+          <input type="range" id="enemy-size" min="34" max="58" value="46" />
+          <span id="enemy-size-val">46</span>
+        </div>
+      </div>
+
+      <div class="custom-group">
+        <h3>Dinos (Food) 🌈</h3>
+        <div class="custom-row">
+          <label>Color (base)</label>
+          <input type="color" id="dino-color" value="#5b9cf5" />
+        </div>
+        <div class="custom-row">
+          <label>Size</label>
+          <input type="range" id="dino-size" min="34" max="58" value="46" />
+          <span id="dino-size-val">46</span>
+        </div>
+      </div>
+
+      <div class="custom-actions">
+        <button id="customize-done" class="btn btn-primary">Done!</button>
+        <button id="customize-reset" class="btn">Reset</button>
+      </div>
+    </section>
   </main>
 
   <section id="overlay" class="overlay" aria-modal="true" role="dialog">
     <div class="overlay-card">
       <h2 id="overlay-title">Welcome, Liam! 🦖</h2>
-      <p id="overlay-text">Collect all baby dinos to clear each level. Chomp nearby dinos with Space!</p>
+      <p id="overlay-text">Collect all baby dinos to clear each level. Chomp nearby dinos with Space! Watch out for rival chompers 🦖 and the robot chaser 🤖!</p>
       <button id="overlay-action" class="btn btn-primary">Start Adventure</button>
     </div>
   </section>
