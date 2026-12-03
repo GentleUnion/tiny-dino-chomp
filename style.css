@@ -24,6 +24,125 @@
   box-sizing: border-box;
 }
 
+/* === CORNER EXIT BUTTONS === */
+.exit-btn {
+  position: fixed;
+  z-index: 9998;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px currentColor, 0 2px 6px rgba(0,0,0,0.4);
+  transition: transform 0.2s, box-shadow 0.3s;
+  animation: exitColorCycle 5s linear infinite;
+  line-height: 1;
+}
+
+.exit-btn:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 20px currentColor, 0 0 40px currentColor;
+}
+
+.exit-btn:active {
+  transform: scale(0.9);
+}
+
+.exit-tl { top: 10px; left: 10px; }
+.exit-tr { top: 10px; right: 10px; }
+.exit-bl { bottom: 10px; left: 10px; }
+.exit-br { bottom: 10px; right: 10px; }
+
+/* Stagger the cycle so each corner is a different colour */
+.exit-tr { animation-delay: -1.25s; }
+.exit-bl { animation-delay: -2.5s; }
+.exit-br { animation-delay: -3.75s; }
+
+@keyframes exitColorCycle {
+  0%   { background: #ff4757; color: #ff4757; } /* red */
+  20%  { background: #ffa502; color: #ffa502; } /* orange */
+  40%  { background: #2ed573; color: #2ed573; } /* green */
+  60%  { background: #1e90ff; color: #1e90ff; } /* blue */
+  80%  { background: #c56cf0; color: #c56cf0; } /* purple */
+  100% { background: #ff4757; color: #ff4757; } /* back to red */
+}
+
+/* The ✕ glyph stays white */
+.exit-btn::after {
+  content: "✕";
+  position: absolute;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* === COLOURFUL BUTTONS === */
+.btn-play {
+  background: linear-gradient(135deg, #2ed573, #17a058);
+  color: #fff;
+}
+.btn-pause {
+  background: linear-gradient(135deg, #ffa502, #e87800);
+  color: #fff;
+}
+.btn-restart {
+  background: linear-gradient(135deg, #ff6b81, #e8415f);
+  color: #fff;
+}
+
+/* === SPEED SELECTOR === */
+.speed-selector {
+  position: absolute;
+  right: 0;
+  top: -52px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 5;
+}
+
+.speed-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #bfd0eb;
+  white-space: nowrap;
+}
+
+.speed-buttons {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.speed-btn {
+  padding: 4px 8px !important;
+  font-size: 0.72rem !important;
+  background: rgba(36, 56, 81, 0.8) !important;
+  border: 1.5px solid rgba(206, 227, 255, 0.25) !important;
+  color: #bfd0eb !important;
+  border-radius: 8px !important;
+  min-width: auto !important;
+  transition: all 0.2s;
+}
+
+.speed-btn.active {
+  background: linear-gradient(135deg, #1e90ff, #0d5cad) !important;
+  border-color: #1e90ff !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px rgba(30, 144, 255, 0.5);
+}
+
+.speed-btn:hover:not(.active) {
+  background: rgba(30, 144, 255, 0.25) !important;
+  border-color: rgba(30, 144, 255, 0.5) !important;
+  color: #fff !important;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -211,6 +330,139 @@ body {
   gap: 10px;
 }
 
+/* === SCREEN SHAKE === */
+.board-wrap.shake {
+  animation: screenShake 0.4s ease-in-out;
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-6px, -3px) rotate(-0.5deg); }
+  30% { transform: translate(5px, 4px) rotate(0.5deg); }
+  45% { transform: translate(-4px, 3px) rotate(-0.3deg); }
+  60% { transform: translate(3px, -3px) rotate(0.3deg); }
+  75% { transform: translate(-2px, 1px); }
+  90% { transform: translate(1px, -1px); }
+}
+
+/* Harder shake for damage */
+.board-wrap.shake-hard {
+  animation: screenShakeHard 0.5s ease-in-out;
+}
+
+@keyframes screenShakeHard {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-10px, -5px) rotate(-1deg); }
+  20% { transform: translate(8px, 6px) rotate(1deg); }
+  35% { transform: translate(-7px, 4px) rotate(-0.7deg); }
+  50% { transform: translate(5px, -5px) rotate(0.5deg); }
+  65% { transform: translate(-4px, 3px) rotate(-0.3deg); }
+  80% { transform: translate(2px, -2px); }
+}
+
+/* === COMBO FLOATING TEXT === */
+.combo-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #ffe363;
+  text-shadow: 0 0 8px rgba(255,200,0,0.8), 0 2px 4px rgba(0,0,0,0.5);
+  pointer-events: none;
+  z-index: 20;
+  animation: comboFloat 0.8s ease-out forwards;
+  white-space: nowrap;
+}
+
+@keyframes comboFloat {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -80%) scale(1.3);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -150%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* === LEVEL START BANNER === */
+.level-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(103,245,168,0.8), 0 0 24px rgba(103,245,168,0.4), 0 2px 6px rgba(0,0,0,0.6);
+  pointer-events: none;
+  z-index: 25;
+  text-align: center;
+  animation: bannerSweep 1.5s ease-in-out forwards;
+  white-space: nowrap;
+}
+
+.level-banner .banner-sub {
+  display: block;
+  font-size: 1rem;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+@keyframes bannerSweep {
+  0% {
+    transform: translate(-200%, -50%) scale(0.8);
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  25% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  75% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    transform: translate(200%, -50%) scale(0.8);
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+/* === CHOMP RIPPLE === */
+.chomp-ripple {
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid #ffe363;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.3);
+  opacity: 1;
+  z-index: 11;
+  animation: ripple 500ms ease-out forwards;
+}
+
+@keyframes ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.9;
+    border-width: 4px;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.2);
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
 .zap-btn {
   width: 56px;
   border: 3px solid rgba(255, 221, 87, 0.8);
@@ -252,13 +504,75 @@ body {
 }
 
 .grid {
+  position: relative;
   border: 3px solid rgba(194, 224, 255, 0.8);
   border-radius: 10px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .row {
   display: flex;
+}
+
+/* === SPRITE OVERLAY SYSTEM === */
+/* Player, enemies, and rivals are rendered as sprites that slide smoothly */
+.sprite-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Disable transitions for instant teleport (damage resets, level loads) */
+.sprite-layer.no-transition .sprite {
+  transition: none !important;
+}
+
+.sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tile);
+  height: var(--tile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  transition: transform 0.12s linear;
+  will-change: transform;
+}
+
+/* Player sprite — contains the .player div with all its visual styles */
+.sprite-player {
+  transition: transform 0.1s ease-out;
+  z-index: 15;
+}
+
+.sprite-player .player {
+  width: var(--player-size);
+  height: var(--player-size);
+  position: relative;
+}
+
+/* Enemy sprite */
+.sprite-enemy {
+  background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--enemy-color) 40%, #fff), var(--enemy-color) 60%, color-mix(in srgb, var(--enemy-color) 60%, #6b1530) 100%);
+  border: 2px solid var(--enemy-border);
+  border-radius: 50%;
+  font-size: calc(var(--enemy-size) * 0.7);
+  z-index: 12;
+}
+
+/* Rival sprite */
+.sprite-rival {
+  background: radial-gradient(circle at 35% 35%, #6be5ff, #2a9fd6 60%, #1a5f8a 100%);
+  border: 2px solid #8ff0ff;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  box-shadow: 0 0 8px rgba(107, 229, 255, 0.6);
+  animation: bob 1s ease-in-out infinite alternate;
+  z-index: 13;
 }
 
 .cell {
@@ -635,6 +949,193 @@ body.stunned .player {
 .overlay-card p {
   font-size: 1.04rem;
   line-height: 1.35;
+}
+
+/* === FIREWORK CANVAS === */
+.firework-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.firework-canvas.hidden {
+  display: none;
+}
+
+/* === STAR RATING — colourful & varied === */
+.overlay-stars {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin: 8px 0 4px;
+  font-size: 3rem;
+}
+
+.overlay-stars.hidden {
+  display: none;
+}
+
+/* Overlay button row */
+.overlay-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.overlay-restart-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(206, 227, 255, 0.4);
+  color: #cee3ff;
+}
+
+.overlay-restart-btn.hidden {
+  display: none;
+}
+
+.overlay-restart-btn:hover {
+  background: rgba(255, 71, 87, 0.25);
+  border-color: #ff4757;
+  color: #fff;
+}
+
+/* Super Endless button */
+.btn-super {
+  background: linear-gradient(135deg, #ff4757, #c56cf0) !important;
+  color: #fff !important;
+  border: 2px solid rgba(255, 255, 255, 0.4) !important;
+  animation: superGlow 2s ease-in-out infinite alternate;
+}
+
+.btn-super.hidden {
+  display: none;
+}
+
+@keyframes superGlow {
+  from { box-shadow: 0 0 8px rgba(255, 71, 87, 0.5); }
+  to { box-shadow: 0 0 20px rgba(197, 108, 240, 0.7); }
+}
+
+.btn-super:hover {
+  transform: scale(1.05);
+  filter: brightness(1.15);
+}
+
+/* Base star — hidden until earned */
+.overlay-stars .star {
+  opacity: 0;
+  transform: scale(0);
+  transition: none;
+  display: inline-block;
+  line-height: 1;
+}
+
+/* Empty (unearned) star — dim grey outline */
+.overlay-stars .star.empty {
+  opacity: 0.22;
+  transform: scale(1);
+  filter: grayscale(1);
+}
+
+/* Each earned star gets its own colour glow + unique pop animation */
+.overlay-stars .star.earned.c1 {
+  color: #ff4757; /* red */
+  filter: drop-shadow(0 0 6px #ff4757) drop-shadow(0 0 14px #ff4757) drop-shadow(0 0 28px rgba(255,71,87,0.6));
+  text-shadow: 0 0 4px #fff, 0 0 10px #fff;
+  animation: starPopRed 0.55s ease-out forwards;
+}
+.overlay-stars .star.earned.c2 {
+  color: #ffa502; /* orange */
+  filter: drop-shadow(0 0 6px #ffa502) drop-shadow(0 0 14px #ffa502) drop-shadow(0 0 28px rgba(255,165,2,0.6));
+  text-shadow: 0 0 4px #fff, 0 0 10px #fff;
+  animation: starPopOrange 0.55s ease-out forwards;
+}
+.overlay-stars .star.earned.c3 {
+  color: #2ed573; /* green */
+  filter: drop-shadow(0 0 6px #2ed573) drop-shadow(0 0 14px #2ed573) drop-shadow(0 0 28px rgba(46,213,115,0.6));
+  text-shadow: 0 0 4px #fff, 0 0 10px #fff;
+  animation: starPopGreen 0.55s ease-out forwards;
+}
+.overlay-stars .star.earned.c4 {
+  color: #1e90ff; /* blue */
+  filter: drop-shadow(0 0 6px #1e90ff) drop-shadow(0 0 14px #1e90ff) drop-shadow(0 0 28px rgba(30,144,255,0.6));
+  text-shadow: 0 0 4px #fff, 0 0 10px #fff;
+  animation: starPopBlue 0.55s ease-out forwards;
+}
+.overlay-stars .star.earned.c5 {
+  color: #c56cf0; /* purple */
+  filter: drop-shadow(0 0 8px #c56cf0) drop-shadow(0 0 18px #c56cf0) drop-shadow(0 0 36px rgba(197,108,240,0.7));
+  text-shadow: 0 0 5px #fff, 0 0 14px #fff;
+  animation: starPopPurple 0.6s ease-out forwards;
+}
+
+/* Star 1 — RED: pops in with a left spin */
+@keyframes starPopRed {
+  0% { opacity: 0; transform: scale(0) rotate(-180deg) translateX(-20px); }
+  50% { opacity: 1; transform: scale(1.4) rotate(15deg) translateX(0); }
+  75% { transform: scale(0.9) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Star 2 — ORANGE: pops in with a bounce */
+@keyframes starPopOrange {
+  0% { opacity: 0; transform: scale(0) translateY(-30px); }
+  40% { opacity: 1; transform: scale(1.35) translateY(0); }
+  55% { transform: scale(0.9) translateY(-8px); }
+  70% { transform: scale(1.1) translateY(0); }
+  85% { transform: scale(0.97) translateY(-3px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Star 3 — GREEN: pops in with a right spin */
+@keyframes starPopGreen {
+  0% { opacity: 0; transform: scale(0) rotate(180deg) translateX(20px); }
+  50% { opacity: 1; transform: scale(1.4) rotate(-15deg) translateX(0); }
+  75% { transform: scale(0.9) rotate(5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Star 4 — BLUE: pops in from above with a wobble */
+@keyframes starPopBlue {
+  0% { opacity: 0; transform: scale(0) translateY(-40px) rotate(-90deg); }
+  50% { opacity: 1; transform: scale(1.3) translateY(0) rotate(10deg); }
+  65% { transform: scale(1.05) rotate(-8deg) translateY(-5px); }
+  80% { transform: scale(1) rotate(4deg) translateY(0); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Star 5 — PURPLE: big finale pop with sparkly overshoot */
+@keyframes starPopPurple {
+  0% { opacity: 0; transform: scale(0) rotate(0deg); }
+  30% { opacity: 0.5; transform: scale(0.8) rotate(45deg); }
+  55% { opacity: 1; transform: scale(1.5) rotate(-20deg); }
+  70% { transform: scale(0.85) rotate(15deg); }
+  85% { transform: scale(1.12) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Rainbow shimmer on the star row after all stars appear */
+.overlay-stars.shimmer .star.earned {
+  animation: starShimmer 2s ease-in-out infinite;
+}
+.overlay-stars.shimmer .star.earned.c1 { animation: starPopRed 0.55s ease-out forwards, starShimmer 2s ease-in-out 1s infinite; }
+.overlay-stars.shimmer .star.earned.c2 { animation: starPopOrange 0.55s ease-out forwards, starShimmer 2s ease-in-out 1s infinite; }
+.overlay-stars.shimmer .star.earned.c3 { animation: starPopGreen 0.55s ease-out forwards, starShimmer 2s ease-in-out 1s infinite; }
+.overlay-stars.shimmer .star.earned.c4 { animation: starPopBlue 0.55s ease-out forwards, starShimmer 2s ease-in-out 1s infinite; }
+.overlay-stars.shimmer .star.earned.c5 { animation: starPopPurple 0.6s ease-out forwards, starShimmer 2s ease-in-out 1s infinite; }
+
+@keyframes starShimmer {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 18px currentColor) brightness(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 12px currentColor) drop-shadow(0 0 30px currentColor) drop-shadow(0 0 50px currentColor) brightness(1.5);
+  }
 }
 
 @keyframes bob {

@@ -300,6 +300,9 @@ const state = {
   lives: 3,
   maxLives: 4,
   playthrough: 0, // 0 = first run, increases each time you beat level 100
+  superEndless: false, // true = Super Endless mode (infinite levels, extreme difficulty)
+  superEndlessLevel: 0, // tracks level number in super endless mode
+  speedMode: "normal", // speed selector: normal, slow, veryfast, always, veryslow
   map: [],
   dinosTotal: 0,
   dinosCollected: 0,
@@ -312,7 +315,10 @@ const state = {
   exits: [{ row: 0, col: 0 }, { row: 0, col: 0 }],
   enemyTimer: null,
   overlayAction: null,
-  shieldCharges: 0
+  shieldCharges: 0,
+  levelStartLives: 3,    // lives at level start — for star calc
+  levelDamageTaken: 0,   // damage taken during current level
+  maxComboThisLevel: 0   // highest combo achieved this level
 };
 
 const ui = {
@@ -329,6 +335,9 @@ const ui = {
   overlayTitle: document.getElementById("overlay-title"),
   overlayText: document.getElementById("overlay-text"),
   overlayAction: document.getElementById("overlay-action"),
+  overlayStars: document.getElementById("overlay-stars"),
+  overlayRestart: document.getElementById("overlay-restart"),
+  overlaySuper: document.getElementById("overlay-super"),
   effectsLayer: document.getElementById("effects-layer"),
   startBtn: document.getElementById("start-btn"),
   pauseBtn: document.getElementById("pause-btn"),
@@ -360,6 +369,15 @@ function cloneLayout(layout) {
 }
 
 function currentLevel() {
+  // Super Endless mode: generate infinite levels
+  if (state.superEndless) {
+    const key = "super_" + state.superEndlessLevel;
+    if (!state._generatedCache) state._generatedCache = {};
+    if (!state._generatedCache[key]) {
+      state._generatedCache[key] = generateSuperEndlessLevel(state.superEndlessLevel);
+    }
+    return state._generatedCache[key];
+  }
   // Levels 0-9 are hand-crafted; 10-99 are procedurally generated (cached)
   if (state.currentLevelIndex < levels.length) {
     return levels[state.currentLevelIndex];
@@ -534,6 +552,128 @@ function generateLevel(index) {
   };
 }
 
+// SUPER ENDLESS MODE — infinite levels with extreme, ever-increasing difficulty
+function generateSuperEndlessLevel(superLevel) {
+  // superLevel starts at 1 and goes up forever
+  const levelNumber = 100 + superLevel;
+  const playthrough = state.playthrough || 1;
+
+  // Maps get huge then cap
+  let rows = 22;
+  let cols = 26;
+  if (superLevel >= 10) { rows = 24; cols = 28; }
+  if (superLevel >= 25) { rows = 26; cols = 30; }
+
+  // Dense walls
+  let wallChance = 0.12 + superLevel * 0.005;
+  wallChance = Math.min(wallChance, 0.30);
+
+  // Very fast robots
+  let enemySpeed = Math.max(300 - superLevel * 15 - playthrough * 30, 100);
+
+  // Many rivals
+  let rivalCount = Math.min(2 + Math.floor(superLevel / 3), 6);
+
+  // Many robots
+  let robotCount = Math.min(3 + Math.floor(superLevel / 4), 7);
+
+  // Build layout
+  const layout = [];
+  for (let r = 0; r < rows; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      if (r === 0 || r === rows - 1 || c === 0 || c === cols - 1) {
+        row.push(1);
+      } else {
+        row.push(Math.random() < wallChance ? 1 : 0);
+      }
+    }
+    layout.push(row);
+  }
+
+  // Connectivity corridors
+  const midRow = Math.floor(rows / 2);
+  for (let c = 1; c < cols - 1; c++) {
+    if (Math.random() < 0.8) layout[midRow][c] = 0;
+  }
+  const midCol = Math.floor(cols / 2);
+  for (let r = 1; r < rows - 1; r++) {
+    if (Math.random() < 0.8) layout[r][midCol] = 0;
+  }
+  for (let i = 0; i < 3 + Math.floor(superLevel / 10); i++) {
+    const cr = 1 + Math.floor(Math.random() * (rows - 2));
+    for (let c = 1; c < cols - 1; c++) {
+      if (Math.random() < 0.6) layout[cr][c] = 0;
+    }
+  }
+  // Bottom corridor + left corridor
+  for (let c = 1; c < cols - 1; c++) layout[rows - 2][c] = 0;
+  for (let r = 1; r < rows - 1; r++) layout[r][1] = 0;
+
+  // Player start
+  layout[1][1] = 3;
+
+  // Robot starts
+  layout[rows - 2][cols - 2] = 4;
+  const robotCorners = [
+    [rows - 2, 2], [1, cols - 2],
+    [Math.floor(rows / 2), cols - 2], [Math.floor(rows / 2), 2],
+    [2, Math.floor(cols / 2)], [rows - 3, Math.floor(cols / 2)]
+  ];
+  for (let i = 1; i < robotCount && i <= 6; i++) {
+    const pos = robotCorners[i - 1];
+    if (pos) layout[pos[0]][pos[1]] = 4;
+  }
+
+  // Entrances/exits
+  layout[1][2] = 5;
+  layout[rows - 2][cols - 3] = 6;
+  layout[1][cols - 3] = 7;
+  layout[rows - 2][2] = 8;
+
+  // Rivals
+  let placedRivals = 0;
+  let attempts = 0;
+  while (placedRivals < rivalCount && attempts < 100) {
+    const rr = 2 + Math.floor(Math.random() * (rows - 4));
+    const rc = 2 + Math.floor(Math.random() * (cols - 4));
+    if (layout[rr][rc] === 0) {
+      layout[rr][rc] = 9; // RIVAL_START
+      placedRivals++;
+    }
+    attempts++;
+  }
+
+  // Dinos — lots
+  const dinoCount = 12 + Math.floor(superLevel / 2) + playthrough * 3;
+  let placedDinos = 0;
+  attempts = 0;
+  while (placedDinos < dinoCount && attempts < 300) {
+    const dr = 1 + Math.floor(Math.random() * (rows - 2));
+    const dc = 1 + Math.floor(Math.random() * (cols - 2));
+    if (layout[dr][dc] === 0) {
+      layout[dr][dc] = 2;
+      placedDinos++;
+    }
+    attempts++;
+  }
+
+  const names = [
+    "INFERNO", "NIGHTMARE", "CHAOS", "OBLIVION", "TEMPEST",
+    "MAELSTROM", "CATACLYSM", "APOCALYPSE", "VORTEX", "PHANTOM",
+    "ABYSS", "ETERNITY", "INFINITY", "COSMIC", "STELLAR",
+    "GALACTIC", "QUANTUM", "SINGULARITY", "OVERRIDE", "TRANSCENDENT"
+  ];
+  const pickName = names[(superLevel - 1) % names.length];
+
+  return {
+    number: levelNumber,
+    name: `SUPER ${pickName} ${levelNumber}`,
+    enemySpeed: enemySpeed,
+    layout: layout
+  };
+}
+
 function currentEvolution() {
   return evolutionStages[state.evolutionIndex];
 }
@@ -574,6 +714,9 @@ function resetRunState() {
   state.score = 0;
   state.lives = 3;
   state.playthrough = 0;
+  state.superEndless = false;
+  state.superEndlessLevel = 0;
+  state._alwaysFasterAccel = 0;
   state._generatedCache = {}; // clear generated level cache
   state.shieldCharges = currentEvolution().shieldCharges;
   state.growthLevel = 0;
@@ -593,6 +736,14 @@ function loadLevel(levelIndex) {
   state.dinosCollected = 0;
   state.enemies = [];
   state.rivals = [];
+  state.combo = 0;
+  state.levelDamageTaken = 0;
+  state.maxComboThisLevel = 0;
+  state.levelStartLives = state.lives;
+  // "Always faster" mode: accelerate each level
+  if (state.speedMode === "always") {
+    state._alwaysFasterAccel = Math.min(0.8, state._alwaysFasterAccel + 0.05);
+  }
 
   for (let row = 0; row < state.map.length; row++) {
     for (let col = 0; col < state.map[row].length; col++) {
@@ -671,89 +822,543 @@ function updateHud() {
   updateChaserCount();
 }
 
-function showOverlay(title, text, actionLabel, onAction) {
+function showOverlay(title, text, actionLabel, onAction, stars) {
   state.phase = state.phase === "playing" ? "paused" : state.phase;
   ui.overlayTitle.textContent = title;
-  ui.overlayText.textContent = text;
+  // Use innerHTML so \n line breaks render as <br>
+  ui.overlayText.innerHTML = text.replace(/\n/g, "<br>");
   ui.overlayAction.textContent = actionLabel;
   state.overlayAction = onAction;
+
+  // Show stars if provided (1–5), otherwise hide
+  if (stars && stars > 0) {
+    showStars(stars);
+    // Show restart button on level-complete screens
+    if (ui.overlayRestart) ui.overlayRestart.classList.remove("hidden");
+  } else {
+    ui.overlayStars.classList.add("hidden");
+    if (ui.overlayRestart) ui.overlayRestart.classList.add("hidden");
+  }
+  // Hide super endless button by default (triggerReplay shows it explicitly)
+  if (ui.overlaySuper) ui.overlaySuper.classList.add("hidden");
+
   ui.overlay.classList.remove("hidden");
 }
 
 function hideOverlay() {
   ui.overlay.classList.add("hidden");
+  ui.overlayStars.classList.add("hidden");
+  if (ui.overlayRestart) ui.overlayRestart.classList.add("hidden");
+  if (ui.overlaySuper) ui.overlaySuper.classList.add("hidden");
+  stopFireworks();
   state.overlayAction = null;
 }
 
-function drawGrid() {
+// ============================================================
+// STAR RATING SYSTEM — rates level performance from 1 to 5 stars
+// ============================================================
+
+// Calculate stars based on: lives lost, max combo, and whether shield was used
+function calculateStars() {
+  let stars = 3; // base: completed the level
+
+  // Lives: no damage taken = +2, lost 1 life = +1, lost 2+ = +0
+  if (state.levelDamageTaken === 0) {
+    stars += 2;
+  } else if (state.levelDamageTaken === 1) {
+    stars += 1;
+  }
+
+  // Combo bonus: reached combo 3+ = +1, but cap at 5 total
+  if (state.maxComboThisLevel >= 3) {
+    stars = Math.min(5, stars + 1);
+  }
+
+  // Penalty: if lost all but 1 life, drop to 2 stars minimum
+  if (state.lives <= 1 && state.maxLives > 2) {
+    stars = Math.min(stars, 2);
+  }
+
+  return Math.max(1, Math.min(5, stars));
+}
+
+// Get a motivational message based on star rating
+function getMotivationalMessage(stars) {
+  const messages = {
+    5: ["PERFECT! Flawless chomping! 🏆", "Outstanding! Not a scratch! Can you do it again? 💫", "Flawless victory! You're a dino legend! ⭐"],
+    4: ["Great work! Almost perfect! 🌟", "Nice chomping! Just a tiny slip — go for 5 next! 💪", "Excellent! You're on fire! 🔥"],
+    3: ["Good job! Move on to the next one and do better! 👍", "Solid run! Can you go faster next time? 🚀", "Nice work! Try to dodge more robots for more stars! 🎯"],
+    2: ["You made it through! Keep practicing! 💪", "Tough one! You'll get it next time! 🛡️", "Phew, close call! Stay sharp on the next level! ⚡"],
+    1: ["Survived by a thread! Hang in there! 🫠", "That was rough — but you made it! Try again! 🔧", "Whew! That was close. Keep going, you've got this! 🌈"]
+  };
+  const pool = messages[stars] || messages[3];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// Render stars in the overlay with staggered colourful pop animation
+function showStars(count) {
+  if (!ui.overlayStars) return;
+  ui.overlayStars.innerHTML = "";
+  ui.overlayStars.classList.remove("hidden", "shimmer");
+
+  for (let i = 0; i < 5; i++) {
+    const star = document.createElement("span");
+    star.className = "star";
+    if (i < count) {
+      // Earned: each star gets its own colour class (c1–c5) + colour
+      star.classList.add("c" + (i + 1));
+      star.textContent = "★";
+      // Staggered animation — each star pops in 180ms after the previous
+      star.style.animationDelay = `${i * 180}ms`;
+      // Defer adding the "earned" class so the animation plays
+      setTimeout(() => star.classList.add("earned"), 10 + i * 180);
+    } else {
+      // Empty stars show as dim outlines
+      star.classList.add("empty");
+      star.textContent = "★";
+    }
+    ui.overlayStars.appendChild(star);
+  }
+
+  // After all stars have popped in, add a gentle rainbow shimmer + launch fireworks
+  const totalDelay = 10 + count * 180 + 600;
+  setTimeout(() => {
+    if (ui.overlayStars && !ui.overlayStars.classList.contains("hidden")) {
+      ui.overlayStars.classList.add("shimmer");
+      // Launch fireworks — lots of bursts to fill the whole screen
+      // Base count scales with stars (3–8), plus extra random bursts for a full-screen effect
+      const burstCount = 5 + count + Math.floor(Math.random() * 3); // 8–16 bursts
+      celebrateFireworks(burstCount);
+    }
+  }, totalDelay);
+}
+
+// ============================================================
+// 3D FIREWORK SYSTEM — particles explode outward toward the viewer
+// with z-depth scaling, gravity, trails, and a flash burst.
+// ============================================================
+
+const fw = {
+  canvas: null,
+  ctx: null,
+  particles: [],
+  rafId: null,
+  active: false
+};
+
+function initFireworkCanvas() {
+  if (fw.canvas) return;
+  fw.canvas = document.getElementById("firework-canvas");
+  if (!fw.canvas) return;
+  fw.ctx = fw.canvas.getContext("2d");
+}
+
+function resizeFireworkCanvas() {
+  if (!fw.canvas) return;
+  fw.canvas.width = window.innerWidth;
+  fw.canvas.height = window.innerHeight;
+}
+
+// Colour palette — vibrant, each with an RGB triplet for easy alpha
+const fwColours = [
+  [255, 71, 87],    // red
+  [255, 165, 2],    // orange
+  [46, 213, 115],   // green
+  [30, 144, 255],   // blue
+  [197, 108, 240],  // purple
+  [255, 234, 0],    // gold
+  [255, 107, 157],  // pink
+  [0, 230, 230]     // cyan
+];
+
+// Launch one firework explosion at (x, y)
+function launchFirework(x, y) {
+  initFireworkCanvas();
+  resizeFireworkCanvas();
+  fw.canvas.classList.remove("hidden");
+
+  // Each explosion uses one colour family for cohesion
+  const rgb = fwColours[Math.floor(Math.random() * fwColours.length)];
+  const numParticles = 60 + Math.floor(Math.random() * 25);
+
+  for (let i = 0; i < numParticles; i++) {
+    const angle = (Math.PI * 2 * i) / numParticles + (Math.random() - 0.5) * 0.4;
+    const speed = 2.5 + Math.random() * 5;
+    fw.particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      z: 0,                          // depth: 0 = at screen, grows toward viewer
+      vz: 0.02 + Math.random() * 0.08,
+      r: rgb[0], g: rgb[1], b: rgb[2],
+      life: 1.0,
+      decay: 0.008 + Math.random() * 0.01,
+      size: 1.5 + Math.random() * 2,
+      trail: []
+    });
+  }
+
+  // A quick bright flash at explosion centre
+  for (let i = 0; i < 8; i++) {
+    fw.particles.push({
+      x, y,
+      vx: 0, vy: 0,
+      z: 0,
+      vz: 0,
+      r: 255, g: 255, b: 255,
+      life: 0.5,
+      decay: 0.06,
+      size: 4 - i * 0.4,
+      trail: [],
+      isFlash: true
+    });
+  }
+
+  if (!fw.active) {
+    fw.active = true;
+    fwLoop();
+  }
+}
+
+// Launch a celebration sequence: multiple fireworks spread across the whole screen
+function celebrateFireworks(count) {
+  initFireworkCanvas();
+  resizeFireworkCanvas();
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const points = [];
+
+  // First burst: centre
+  points.push({ x: w / 2, y: h / 2 });
+
+  // Remaining bursts: spread across the ENTIRE screen
+  for (let i = 1; i < count; i++) {
+    points.push({
+      x: w * (0.08 + Math.random() * 0.84),  // left edge to right edge
+      y: h * (0.1 + Math.random() * 0.6)       // top to lower-mid
+    });
+  }
+
+  // Stagger bursts — faster intervals for a rapid-fire finale feel
+  points.forEach((pt, i) => {
+    setTimeout(() => launchFirework(pt.x, pt.y), i * 120);
+  });
+}
+
+function fwLoop() {
+  if (!fw.ctx || !fw.canvas) return;
+  const w = fw.canvas.width;
+  const h = fw.canvas.height;
+
+  // Clear fully each frame — no smudge trails
+  fw.ctx.clearRect(0, 0, w, h);
+
+  // Use "lighter" composite so colours additively blend (real glow, no mud)
+  fw.ctx.globalCompositeOperation = "lighter";
+
+  for (let i = fw.particles.length - 1; i >= 0; i--) {
+    const p = fw.particles[i];
+
+    // Save trail point
+    p.trail.push({ x: p.x, y: p.y, z: p.z });
+    if (p.trail.length > 6) p.trail.shift();
+
+    // Update physics
+    p.x += p.vx;
+    p.y += p.vy;
+    p.z += p.vz;
+
+    // Gravity — slight, increases with closeness
+    p.vy += 0.08 + p.z * 0.02;
+    // Drag
+    p.vx *= 0.985;
+    p.vy *= 0.985;
+    p.vz *= 0.96;
+
+    if (p.z < 0) p.z = 0;
+
+    // 3D scale: closer = slightly bigger (gentle, not aggressive)
+    const scale = 1 + p.z * 0.25;
+    const size = p.size * scale;
+
+    // Alpha fades with life
+    const alpha = p.life;
+
+    // --- Draw trail (thin, fading) ---
+    if (p.trail.length > 1 && !p.isFlash) {
+      for (let t = 0; t < p.trail.length - 1; t++) {
+        const tp = p.trail[t];
+        const tAlpha = alpha * (t / p.trail.length) * 0.3;
+        const tSize = size * (t / p.trail.length) * 0.6;
+        fw.ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${tAlpha})`;
+        fw.ctx.beginPath();
+        fw.ctx.arc(tp.x, tp.y, tSize, 0, Math.PI * 2);
+        fw.ctx.fill();
+      }
+    }
+
+    // --- Draw particle: single soft glow circle ---
+    // One outer glow
+    fw.ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${alpha * 0.15})`;
+    fw.ctx.beginPath();
+    fw.ctx.arc(p.x, p.y, size * 3, 0, Math.PI * 2);
+    fw.ctx.fill();
+
+    // One mid glow
+    fw.ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${alpha * 0.35})`;
+    fw.ctx.beginPath();
+    fw.ctx.arc(p.x, p.y, size * 1.5, 0, Math.PI * 2);
+    fw.ctx.fill();
+
+    // Bright core
+    fw.ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${alpha})`;
+    fw.ctx.beginPath();
+    fw.ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+    fw.ctx.fill();
+
+    // White hot center only when very close to viewer
+    if (p.z > 0.3) {
+      fw.ctx.fillStyle = `rgba(255,255,255,${alpha * 0.5})`;
+      fw.ctx.beginPath();
+      fw.ctx.arc(p.x, p.y, size * 0.4, 0, Math.PI * 2);
+      fw.ctx.fill();
+    }
+
+    // Decay
+    p.life -= p.decay;
+
+    // Remove dead or off-screen
+    if (p.life <= 0 || p.x < -30 || p.x > w + 30 || p.y > h + 30) {
+      fw.particles.splice(i, 1);
+    }
+  }
+
+  // Reset composite
+  fw.ctx.globalCompositeOperation = "source-over";
+
+  // Continue or stop
+  if (fw.particles.length > 0) {
+    fw.rafId = requestAnimationFrame(fwLoop);
+  } else {
+    fw.active = false;
+    fw.ctx.clearRect(0, 0, w, h);
+    fw.canvas.classList.add("hidden");
+  }
+}
+
+// Stop & clear fireworks (used when overlay is dismissed)
+function stopFireworks() {
+  fw.particles = [];
+  fw.active = false;
+  if (fw.rafId) cancelAnimationFrame(fw.rafId);
+  if (fw.ctx && fw.canvas) {
+    fw.ctx.clearRect(0, 0, fw.canvas.width, fw.canvas.height);
+  }
+  if (fw.canvas) fw.canvas.classList.add("hidden");
+}
+
+// Sprite overlay system — player, enemies, and rivals are rendered as
+// absolutely-positioned sprites that slide smoothly between cells via CSS transitions.
+// The static grid (walls, paths, dinos, portals) is only rebuilt on level load.
+state._cellMap = []; // 2D array of cell element references
+state._spriteLayer = null;
+state._playerSprite = null;
+state._enemySprites = []; // array of sprite elements, indexed by enemy array
+state._rivalSprites = [];
+
+function buildGrid() {
   ui.grid.innerHTML = "";
+
+  // Create sprite layer (absolutely positioned over the grid)
+  state._spriteLayer = document.createElement("div");
+  state._spriteLayer.className = "sprite-layer";
+
+  state._cellMap = [];
+  state._enemySprites = [];
+  state._rivalSprites = [];
 
   for (let row = 0; row < state.map.length; row++) {
     const rowEl = document.createElement("div");
     rowEl.className = "row";
+    const cellRow = [];
 
     for (let col = 0; col < state.map[row].length; col++) {
       const cell = document.createElement("div");
       cell.className = "cell";
       const tile = state.map[row][col];
 
-      if (row === state.player.row && col === state.player.col) {
-        cell.classList.add("player");
+      if (tile === TILE.WALL) {
+        cell.classList.add("wall");
+      } else if (tile === TILE.DINO) {
+        const dinoColors = ["dino-blue", "dino-purple", "dino-teal", "dino-pink",
+          "dino-cyan", "dino-violet", "dino-mint", "dino-coral",
+          "dino-sky", "dino-lavender"];
+        const colorIdx = (row * 7 + col * 13) % dinoColors.length;
+        cell.classList.add("dino", dinoColors[colorIdx]);
+        cell.textContent = "🦕";
+      } else if (tile === TILE.ENTRANCE) {
+        cell.classList.add("entrance");
+        cell.textContent = "🚪";
+      } else if (tile === TILE.EXIT) {
+        cell.classList.add("exit");
+        cell.textContent = "🌀";
+      } else if (tile === TILE.ENTRANCE2) {
+        cell.classList.add("entrance2");
+        cell.textContent = "🏰";
+      } else if (tile === TILE.EXIT2) {
+        cell.classList.add("exit2");
+        cell.textContent = "⭐";
       } else {
-        let isEnemy = false;
-        for (const enemy of state.enemies) {
-          if (enemy.active && enemy.row === row && enemy.col === col) {
-            cell.classList.add("enemy");
-            cell.textContent = "🤖";
-            isEnemy = true;
-            break;
-          }
-        }
-        let isRival = false;
-        if (!isEnemy) {
-          for (const rival of state.rivals) {
-            if (rival.row === row && rival.col === col) {
-              cell.classList.add("rival");
-              cell.textContent = "🦖";
-              isRival = true;
-              break;
-            }
-          }
-        }
-        if (!isRival) {
-          if (tile === TILE.WALL) {
-            cell.classList.add("wall");
-          } else if (tile === TILE.DINO) {
-            // Assign a stable random color variant based on position
-            const dinoColors = ["dino-blue", "dino-purple", "dino-teal", "dino-pink",
-              "dino-cyan", "dino-violet", "dino-mint", "dino-coral",
-              "dino-sky", "dino-lavender"];
-            const colorIdx = (row * 7 + col * 13) % dinoColors.length;
-            cell.classList.add("dino", dinoColors[colorIdx]);
-            cell.textContent = "🦕";
-          } else if (tile === TILE.ENTRANCE) {
-            cell.classList.add("entrance");
-            cell.textContent = "🚪";
-          } else if (tile === TILE.EXIT) {
-            cell.classList.add("exit");
-            cell.textContent = "🌀";
-          } else if (tile === TILE.ENTRANCE2) {
-            cell.classList.add("entrance2");
-            cell.textContent = "🏰";
-          } else if (tile === TILE.EXIT2) {
-            cell.classList.add("exit2");
-            cell.textContent = "⭐";
-          } else {
-            cell.classList.add("path");
-          }
-        }
+        cell.classList.add("path");
       }
 
       rowEl.appendChild(cell);
+      cellRow.push(cell);
     }
 
     ui.grid.appendChild(rowEl);
+    state._cellMap.push(cellRow);
   }
+
+  // Append sprite layer into the grid container
+  ui.grid.appendChild(state._spriteLayer);
+
+  // Create persistent sprites for player, enemies, and rivals
+  state._playerSprite = document.createElement("div");
+  state._playerSprite.className = "sprite sprite-player";
+  state._playerSprite.innerHTML = '<div class="player"></div>';
+  state._spriteLayer.appendChild(state._playerSprite);
+
+  // Enemy sprites
+  for (let i = 0; i < state.enemies.length; i++) {
+    const sp = document.createElement("div");
+    sp.className = "sprite sprite-enemy";
+    sp.textContent = "🤖";
+    state._spriteLayer.appendChild(sp);
+    state._enemySprites.push(sp);
+  }
+
+  // Rival sprites
+  for (let i = 0; i < state.rivals.length; i++) {
+    const sp = document.createElement("div");
+    sp.className = "sprite sprite-rival";
+    sp.textContent = "🦖";
+    state._spriteLayer.appendChild(sp);
+    state._rivalSprites.push(sp);
+  }
+
+  updateSprites();
+}
+
+// Update sprite positions — called on every move, uses CSS transitions for smooth sliding
+function updateSprites() {
+  const tile = getTileSize();
+  const rows = state.map.length;
+  const cols = state.map[0] ? state.map[0].length : 0;
+
+  // Size the sprite layer to match the grid
+  if (state._spriteLayer) {
+    state._spriteLayer.style.width = `${cols * tile}px`;
+    state._spriteLayer.style.height = `${rows * tile}px`;
+  }
+
+  // Player sprite
+  if (state._playerSprite) {
+    state._playerSprite.style.transform =
+      `translate(${state.player.col * tile}px, ${state.player.row * tile}px)`;
+  }
+
+  // Enemy sprites — ensure we have enough
+  while (state._enemySprites.length < state.enemies.length) {
+    const sp = document.createElement("div");
+    sp.className = "sprite sprite-enemy";
+    sp.textContent = "🤖";
+    state._spriteLayer.appendChild(sp);
+    state._enemySprites.push(sp);
+  }
+  for (let i = 0; i < state._enemySprites.length; i++) {
+    const sp = state._enemySprites[i];
+    const enemy = state.enemies[i];
+    if (enemy && enemy.active) {
+      sp.style.display = "";
+      sp.style.transform = `translate(${enemy.col * tile}px, ${enemy.row * tile}px)`;
+    } else {
+      sp.style.display = "none";
+    }
+  }
+
+  // Rival sprites — ensure we have enough
+  while (state._rivalSprites.length < state.rivals.length) {
+    const sp = document.createElement("div");
+    sp.className = "sprite sprite-rival";
+    sp.textContent = "🦖";
+    state._spriteLayer.appendChild(sp);
+    state._rivalSprites.push(sp);
+  }
+  for (let i = 0; i < state._rivalSprites.length; i++) {
+    const sp = state._rivalSprites[i];
+    const rival = state.rivals[i];
+    if (rival) {
+      sp.style.display = "";
+      sp.style.transform = `translate(${rival.col * tile}px, ${rival.row * tile}px)`;
+    } else {
+      sp.style.display = "none";
+    }
+  }
+}
+
+// Read the current tile size from CSS (accounts for responsive breakpoints)
+function getTileSize() {
+  const tile = getComputedStyle(document.documentElement)
+    .getPropertyValue("--tile")
+    .trim();
+  return parseInt(tile, 10) || 46;
+}
+
+// Instantly teleport sprites without CSS transition (used for damage resets, level loads)
+function teleportSprites() {
+  const layer = state._spriteLayer;
+  if (!layer) {
+    updateSprites();
+    return;
+  }
+  layer.classList.add("no-transition");
+  updateSprites();
+  // Force reflow then remove the class so transitions work again next frame
+  void layer.offsetWidth;
+  requestAnimationFrame(() => {
+    layer.classList.remove("no-transition");
+  });
+}
+
+// Full rebuild — used on level load / structural changes
+function drawGrid() {
+  buildGrid();
+}
+
+// Lightweight update — just move sprites (called on moves, enemy ticks, zaps)
+function refreshGrid() {
+  if (!state._cellMap.length) {
+    buildGrid();
+    return;
+  }
+
+  // Update dino cells (they may have been eaten since last build)
+  for (let row = 0; row < state.map.length; row++) {
+    for (let col = 0; col < state.map[row].length; col++) {
+      const cell = state._cellMap[row][col];
+      const tile = state.map[row][col];
+
+      // If a dino was eaten, the tile is now PATH — update the cell
+      if (cell.classList.contains("dino") && tile !== TILE.DINO) {
+        cell.className = "cell path";
+        cell.textContent = "";
+      }
+    }
+  }
+
+  updateSprites();
 }
 
 function stopEnemyLoop() {
@@ -767,6 +1372,20 @@ function stopEnemyLoop() {
   }
 }
 
+// Speed multiplier based on the selected speed mode
+function speedMultiplier() {
+  switch (state.speedMode) {
+    case "slow":      return 1.5;   // 50% slower
+    case "veryslow":  return 2.5;   // 150% slower
+    case "veryfast":  return 0.6;   // 40% faster
+    case "always":    return 0.5;   // double speed, and keeps accelerating
+    default:          return 1.0;   // normal
+  }
+}
+
+// For "always faster" mode — tracks cumulative acceleration across the run
+state._alwaysFasterAccel = 0;
+
 function startEnemyLoop() {
   stopEnemyLoop();
 
@@ -777,12 +1396,23 @@ function startEnemyLoop() {
   const evo = currentEvolution();
   const level = currentLevel();
   const speedByProgress = Math.max(level.enemySpeed - state.dinosCollected * 20, 260);
-  const interval = speedByProgress + evo.enemySlowMs;
+  let interval = speedByProgress + evo.enemySlowMs;
+
+  // Apply speed mode
+  const mult = speedMultiplier();
+  interval = Math.round(interval * mult);
+
+  // "Always faster" mode: cumulative acceleration — gets faster every level
+  if (state.speedMode === "always") {
+    interval = Math.round(interval * (1 - state._alwaysFasterAccel));
+    interval = Math.max(interval, 50); // hard cap
+  }
+
   state.enemyTimer = setInterval(moveEnemy, interval);
 
   // Rival chompers move slightly slower than the robot chaser
   if (state.rivals.length > 0) {
-    const rivalInterval = Math.max(interval + 200, 500);
+    const rivalInterval = Math.max(Math.round(interval * 1.4), 200);
     state.rivalTimer = setInterval(moveRivals, rivalInterval);
   }
 }
@@ -809,7 +1439,7 @@ function moveRivals() {
     }
   }
 
-  drawGrid();
+  refreshGrid();
   updateHud();
   completeLevelIfNeeded();
 }
@@ -919,9 +1549,11 @@ function collectDino(row, col) {
   state.growthLevel = newTier;
   updateGrowthVisuals();
 
-  const gain = 1 + currentEvolution().scoreBonus;
+  const gain = 1 + currentEvolution().scoreBonus + Math.floor(state.combo / 2);
   addScore(gain);
   spawnSparks(row, col, "chomp", 7);
+  spawnChompRipple(row, col);
+  bumpCombo();
 
   if (newTier > prevTier) {
     // Growth burst! Chomper just got bigger & stronger
@@ -977,8 +1609,11 @@ function damagePlayer(message) {
   }
 
   state.lives--;
+  state.levelDamageTaken++;
   spawnSparks(state.player.row, state.player.col, "damage", 10);
   playSound("hit");
+  screenShake(true); // hard shake on damage
+  state.combo = 0; // reset combo on damage
 
   if (state.lives <= 0) {
     state.lives = 0;
@@ -1008,7 +1643,8 @@ function damagePlayer(message) {
   }
   setStatus(`${message} You dropped a growth tier — eat more dinos to bulk back up!`);
   updateHud();
-  drawGrid();
+  // Instant teleport on damage reset (no slide)
+  teleportSprites();
 }
 
 function completeLevelIfNeeded() {
@@ -1019,6 +1655,43 @@ function completeLevelIfNeeded() {
   stopEnemyLoop();
   playSound("level");
   spawnSparks(state.player.row, state.player.col, "celebrate", 18);
+
+  // SUPER ENDLESS MODE — never ends, keep going forever
+  if (state.superEndless) {
+    state.phase = "transition";
+    const stars = calculateStars();
+    const motivation = getMotivationalMessage(stars);
+    const prevSuper = state.superEndlessLevel;
+    state.superEndlessLevel++;
+    state.lives = Math.min(state.maxLives, state.lives + 1);
+
+    showOverlay(
+      `🔥 Super Level ${prevSuper} Complete!`,
+      `You cleared SUPER level ${prevSuper}! Next: SUPER level ${state.superEndlessLevel} — even harder!\n\n${motivation}`,
+      `Go to Super Level ${state.superEndlessLevel}`,
+      () => {
+        hideOverlay();
+        state.phase = "playing";
+        loadLevel(0); // currentLevel() will use superEndlessLevel
+        updateHud();
+        drawGrid();
+        setStatus(`SUPER ENDLESS Level ${state.superEndlessLevel}! Keep chomping!`);
+        startEnemyLoop();
+        showLevelBanner(`SUPER ${state.superEndlessLevel}`);
+        startMusic();
+        if (AI.active) aiTick();
+      },
+      stars
+    );
+
+    if (AI.active) {
+      setTimeout(() => {
+        if (AI.active && state.phase === "transition") handleOverlayAction();
+      }, 300);
+    }
+    updateHud();
+    return;
+  }
 
   const nextLevelIndex = state.currentLevelIndex + 1;
   const MAX_LEVEL = 100; // level 100 = index 99
@@ -1053,17 +1726,21 @@ function completeLevelIfNeeded() {
   const nextLevel = currentLevel();
   state.currentLevelIndex = savedIdx;
 
+  // Calculate star rating and motivational message
+  const stars = calculateStars();
+  const motivation = getMotivationalMessage(stars);
+
   let transitionTitle;
   let transitionText;
   if (isBonusTransition) {
     transitionTitle = `Level 5 Complete! Bonus levels unlocked! 🌟`;
-    transitionText = `You beat the main game! Now try 5 BONUS levels — bigger, faster, wilder! You evolved to ${evolved}! Chomp range: ${currentEvolution().chompRange}.${exchangeMsg}`;
+    transitionText = `You beat the main game! Now try 5 BONUS levels — bigger, faster, wilder! You evolved to ${evolved}! Chomp range: ${currentEvolution().chompRange}.${exchangeMsg}\n\n${motivation}`;
   } else if (isProceduralStart) {
     transitionTitle = `Level ${currentLevel().number} Complete! 🎉 Infinite Mode!`;
-    transitionText = `You cleared all hand-crafted levels! Now entering INFINITE MODE — levels keep going all the way to 100! Each level is randomly generated and harder than the last. You evolved to ${evolved}!${exchangeMsg}`;
+    transitionText = `You cleared all hand-crafted levels! Now entering INFINITE MODE — levels keep going all the way to 100! Each level is randomly generated and harder than the last. You evolved to ${evolved}!${exchangeMsg}\n\n${motivation}`;
   } else {
     transitionTitle = `Level ${currentLevel().number} Complete! 🎉`;
-    transitionText = `You evolved from ${previousEvolution} to ${evolved}! New chomp range: ${currentEvolution().chompRange}.${exchangeMsg}`;
+    transitionText = `You evolved from ${previousEvolution} to ${evolved}! New chomp range: ${currentEvolution().chompRange}.${exchangeMsg}\n\n${motivation}`;
   }
 
   showOverlay(
@@ -1078,11 +1755,14 @@ function completeLevelIfNeeded() {
       drawGrid();
       setStatus("Awesome! New level, new powers. Keep chomping!");
       startEnemyLoop();
+      showLevelBanner(nextLevel.name);
+      startMusic();
       // If AI was playing, resume it on the new level
       if (AI.active) {
         aiTick();
       }
-    }
+    },
+    stars
   );
 
   // AI auto-advances through level transition overlays
@@ -1108,7 +1788,7 @@ function triggerReplay() {
 
   showOverlay(
     `🏆 LEVEL 100 CONQUERED! Playthrough ${pt + 1}!`,
-    `Liam, you beat ALL 100 levels! You're a true Dino Legend! Score: ${state.score}. Ready for an even HARDER run? Playthrough ${pt + 1} starts now — everything is faster and tougher!`,
+    `Liam, you beat ALL 100 levels! You're a true Dino Legend! Score: ${state.score}. Ready for an even HARDER run? Playthrough ${pt + 1} starts now — everything is faster and tougher!\n\nPERFECT! Flawless chomping! 🏆`,
     `Start Playthrough ${pt + 1}`,
     () => {
       hideOverlay();
@@ -1122,11 +1802,37 @@ function triggerReplay() {
       drawGrid();
       setStatus(`Playthrough ${pt + 1}! Everything is harder now. Good luck!`);
       startEnemyLoop();
+      showLevelBanner(`Run ${pt + 1}!`);
+      startMusic();
       if (AI.active) {
         aiTick();
       }
-    }
+    },
+    5 // Always 5 stars for beating level 100!
   );
+
+  // Show the Super Endless button on the replay overlay
+  if (ui.overlaySuper) ui.overlaySuper.classList.remove("hidden");
+
+  // Wire up the Super Endless button
+  if (ui.overlaySuper) {
+    ui.overlaySuper.onclick = () => {
+      hideOverlay();
+      state.superEndless = true;
+      state.superEndlessLevel = 1;
+      state._generatedCache = {};
+      state.lives = Math.min(state.maxLives, state.lives + 1);
+      state.phase = "playing";
+      loadLevel(0);
+      updateHud();
+      drawGrid();
+      setStatus("🔥 SUPER ENDLESS MODE! Infinite levels, extreme difficulty! Good luck!");
+      startEnemyLoop();
+      showLevelBanner("SUPER ENDLESS!");
+      startMusic();
+      if (AI.active) aiTick();
+    };
+  }
 
   // Show the customizer after conquering level 100
   ui.customizer.classList.remove("hidden");
@@ -1145,6 +1851,7 @@ function triggerReplay() {
 
 function endGame(victory) {
   stopEnemyLoop();
+  stopMusic();
   aiStop();
   state.phase = "gameover";
 
@@ -1178,12 +1885,15 @@ function startPlaying() {
   updateHud();
   drawGrid();
   startEnemyLoop();
+  showLevelBanner(currentLevel().name);
+  startMusic();
 }
 
 function togglePause() {
   if (state.phase === "playing") {
     state.phase = "paused";
     stopEnemyLoop();
+    stopMusic();
     if (AI.active) {
       aiStop();
       setStatus("🧠 AI paused. Click AI Play to resume.");
@@ -1197,6 +1907,7 @@ function togglePause() {
     state.phase = "playing";
     setStatus("Back in action!");
     startEnemyLoop();
+    startMusic();
   }
 }
 
@@ -1267,7 +1978,7 @@ function attemptMove(direction) {
       spawnBoomRing(finalDest.row, finalDest.col, "gold");
       setStatus("Warp! You zoomed across the map!");
       playSound("warp");
-      drawGrid();
+      teleportSprites();
       updateHud();
       return;
     }
@@ -1286,7 +1997,7 @@ function attemptMove(direction) {
     }
   }
 
-  drawGrid();
+  refreshGrid();
   updateHud();
   completeLevelIfNeeded();
 }
@@ -1324,7 +2035,7 @@ function doChomp() {
     playSound("blip");
   }
 
-  drawGrid();
+  refreshGrid();
   updateHud();
   completeLevelIfNeeded();
 }
@@ -1372,7 +2083,7 @@ function addChaser() {
       spawnSparks(r, c, "explosion", 12);
       playSound("hit");
       setStatus(`🤖 Added a chaser! ${activeCount + 1} robots on the map!`);
-      drawGrid();
+      refreshGrid();
       updateChaserCount();
     }
   }
@@ -1399,7 +2110,7 @@ function removeChaser() {
   active[0].active = false;
   spawnSparks(active[0].row, active[0].col, "implosion", 10);
   setStatus(`👋 Removed a chaser! ${active.length - 1} robots left.`);
-  drawGrid();
+  refreshGrid();
   updateChaserCount();
 }
 
@@ -1436,8 +2147,9 @@ function zapEnemy() {
   spawnSparks(target.row, target.col, "explosion", 20);
   playSound("hit");
   addScore(5);
+  screenShake(false); // light shake on zap
   setStatus("⚡ ZAP! You fried a robot chaser! +5 points!");
-  drawGrid();
+  refreshGrid();
   updateHud();
   updateChaserCount();
 }
@@ -1467,7 +2179,18 @@ function moveEnemy() {
     damagePlayer("The dino-bot tagged you. Try a different path!");
   }
 
-  drawGrid();
+  // Danger heartbeat — check if any enemy is within 3 tiles
+  let minDist = Infinity;
+  for (const enemy of state.enemies) {
+    if (!enemy.active) continue;
+    const d = Math.abs(enemy.row - state.player.row) + Math.abs(enemy.col - state.player.col);
+    if (d < minDist) minDist = d;
+  }
+  if (minDist <= 3 && minDist > 0) {
+    playSound("danger", (4 - minDist) / 3); // closer = louder
+  }
+
+  refreshGrid();
 }
 
 function findEnemyNextStep(enemy) {
@@ -1664,6 +2387,96 @@ function spawnBoomRing(row, col, color) {
   }, 700);
 }
 
+// ============================================================
+// JUICE SYSTEM — screen shake, combo text, level banner, chomp ripple
+// ============================================================
+
+// Screen shake — triggers a CSS shake animation on the board
+function screenShake(hard = false) {
+  const board = document.querySelector(".board-wrap");
+  if (!board) return;
+  board.classList.remove("shake", "shake-hard");
+  void board.offsetWidth; // force reflow to restart animation
+  board.classList.add(hard ? "shake-hard" : "shake");
+  setTimeout(() => {
+    board.classList.remove("shake", "shake-hard");
+  }, hard ? 500 : 400);
+}
+
+// Combo system — tracks consecutive chomps within a time window
+state.combo = 0;
+state.comboTimer = null;
+const COMBO_WINDOW = 1200; // ms window to chain chomps
+
+function bumpCombo() {
+  state.combo++;
+  if (state.combo > state.maxComboThisLevel) {
+    state.maxComboThisLevel = state.combo;
+  }
+  if (state.comboTimer) clearTimeout(state.comboTimer);
+  state.comboTimer = setTimeout(() => {
+    state.combo = 0;
+  }, COMBO_WINDOW);
+
+  if (state.combo >= 2) {
+    showComboText(state.combo);
+    playSound("combo", state.combo);
+  }
+}
+
+function showComboText(combo) {
+  const board = document.querySelector(".board-wrap");
+  if (!board) return;
+
+  const el = document.createElement("div");
+  el.className = "combo-text";
+  const labels = ["", "", "NICE!", "COOL!", "GREAT!", "AWESOME!", "RAD!", "MEGA!", "SUPER!", "ULTRA!", "LEGENDARY!"];
+  const label = labels[Math.min(combo, labels.length - 1)] || "LEGENDARY!";
+  el.textContent = `${label} x${combo}`;
+  board.appendChild(el);
+
+  setTimeout(() => el.remove(), 800);
+}
+
+// Level start banner — sweeps across the board
+function showLevelBanner(levelName) {
+  const board = document.querySelector(".board-wrap");
+  if (!board) return;
+
+  // Remove any existing banner
+  const existing = board.querySelector(".level-banner");
+  if (existing) existing.remove();
+
+  const el = document.createElement("div");
+  el.className = "level-banner";
+  el.innerHTML = `${levelName}<span class="banner-sub">Go!</span>`;
+  board.appendChild(el);
+
+  setTimeout(() => el.remove(), 1500);
+}
+
+// Chomp ripple — expanding ring from a chomped dino cell
+function spawnChompRipple(row, col) {
+  const firstCell = ui.grid.querySelector(".cell");
+  if (!firstCell) return;
+
+  const gridRect = ui.grid.getBoundingClientRect();
+  const boardRect = ui.effectsLayer.parentElement.getBoundingClientRect();
+  const gridOffsetX = gridRect.left - boardRect.left;
+  const gridOffsetY = gridRect.top - boardRect.top;
+  const size = firstCell.offsetWidth;
+
+  const ripple = document.createElement("div");
+  ripple.className = "chomp-ripple";
+  ripple.style.left = `${gridOffsetX + col * size + size / 2}px`;
+  ripple.style.top = `${gridOffsetY + row * size + size / 2}px`;
+  ripple.style.width = `${size}px`;
+  ripple.style.height = `${size}px`;
+
+  ui.effectsLayer.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 500);
+}
+
 function ensureAudio() {
   if (audioContext) {
     return;
@@ -1728,11 +2541,13 @@ function playSound(type) {
   }
 
   const sounds = {
-    // Chomp: quick descending crunch with a noise burst
+    // Chomp: quick descending crunch with a noise burst — pitches up with combo!
     chomp() {
-      tone(0, 600, 0.06, "square", 0.12, 200);
-      noiseBurst(0.01, 0.08, 0.06, 800);
-      tone(0.04, 320, 0.05, "square", 0.08, 120);
+      const combo = state.combo || 0;
+      const pitchMult = 1 + combo * 0.06; // each combo step raises pitch ~6%
+      tone(0, 600 * pitchMult, 0.06, "square", 0.12, 200 * pitchMult);
+      noiseBurst(0.01, 0.08, 0.06, 800 * pitchMult);
+      tone(0.04, 320 * pitchMult, 0.05, "square", 0.08, 120 * pitchMult);
     },
     // Hit: harsh descending sawtooth + noise hit
     hit() {
@@ -1740,11 +2555,13 @@ function playSound(type) {
       noiseBurst(0, 0.12, 0.1, 500);
       tone(0.06, 160, 0.12, "sawtooth", 0.12, 60);
     },
-    // Level complete: happy ascending arpeggio
+    // Level complete: happy ascending fanfare arpeggio
     level() {
-      const notes = [523, 659, 784, 1047];
-      notes.forEach((f, i) => tone(i * 0.09, f, 0.12, "triangle", 0.1));
-      tone(notes.length * 0.09, 1319, 0.18, "triangle", 0.12);
+      const notes = [523, 659, 784, 1047, 1319];
+      notes.forEach((f, i) => tone(i * 0.08, f, 0.14, "triangle", 0.11));
+      // Sparkle at the end
+      tone(notes.length * 0.08, 1568, 0.25, "triangle", 0.13);
+      noiseBurst(notes.length * 0.08, 0.1, 0.03, 4000);
     },
     // Win: triumphant fanfare
     win() {
@@ -1775,12 +2592,85 @@ function playSound(type) {
       tone(0.14, 660, 0.08, "triangle", 0.1, 1320);
       tone(0.21, 880, 0.2, "triangle", 0.14, 1760);
       noiseBurst(0.18, 0.06, 0.03, 3000);
+    },
+    // Danger: heartbeat thump — plays when enemies are within 3 tiles
+    danger() {
+      const intensity = Math.min(1, (arguments[0] || 0.5));
+      tone(0, 80, 0.08, "sine", 0.15 * intensity);
+      tone(0.12, 60, 0.06, "sine", 0.1 * intensity);
+    },
+    // Combo chime: bright ascending ping for combo milestones
+    combo() {
+      const level = arguments[0] || 2;
+      const base = 660 + level * 40;
+      tone(0, base, 0.06, "sine", 0.08, base * 1.5);
+      tone(0.04, base * 1.3, 0.08, "sine", 0.06, base * 2);
     }
   };
 
   const fn = sounds[type];
   if (fn) {
-    fn();
+    fn.apply(null, Array.prototype.slice.call(arguments, 1));
+  }
+}
+
+// ============================================================
+// BACKGROUND MUSIC — a simple, cheerful looping melody
+// ============================================================
+state._musicTimer = null;
+state._musicEnabled = false;
+
+function startMusic() {
+  if (state._musicTimer || !audioContext || audioContext.state === "suspended") {
+    return;
+  }
+  state._musicEnabled = true;
+
+  // A cheerful 8-note melody in C major, looped
+  const melody = [
+    { f: 523, d: 0.22 }, // C5
+    { f: 659, d: 0.22 }, // E5
+    { f: 784, d: 0.22 }, // G5
+    { f: 659, d: 0.22 }, // E5
+    { f: 587, d: 0.22 }, // D5
+    { f: 698, d: 0.22 }, // F5
+    { f: 880, d: 0.22 }, // A5
+    { f: 698, d: 0.44 }, // F5 (longer)
+  ];
+
+  let beat = 0;
+
+  function playNextNote() {
+    if (!state._musicEnabled || !audioContext) return;
+
+    const note = melody[beat % melody.length];
+    const now = audioContext.currentTime;
+    const osc = audioContext.createOscillator();
+    const g = audioContext.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(note.f, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.04, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + note.d);
+
+    osc.connect(g);
+    g.connect(audioContext.destination);
+    osc.start(now);
+    osc.stop(now + note.d);
+
+    beat++;
+    state._musicTimer = setTimeout(playNextNote, note.d * 1000);
+  }
+
+  playNextNote();
+}
+
+function stopMusic() {
+  state._musicEnabled = false;
+  if (state._musicTimer) {
+    clearTimeout(state._musicTimer);
+    state._musicTimer = null;
   }
 }
 
@@ -2143,6 +3033,16 @@ function bindEvents() {
     startPlaying();
   });
 
+  // Restart button on the level-complete overlay
+  if (ui.overlayRestart) {
+    ui.overlayRestart.addEventListener("click", () => {
+      hideOverlay();
+      aiStop();
+      resetRunState();
+      startPlaying();
+    });
+  }
+
   ui.aiBtn.addEventListener("click", () => {
     aiToggle();
   });
@@ -2154,6 +3054,36 @@ function bindEvents() {
   ui.zapBtn.addEventListener("click", () => {
     ensureAudio();
     zapEnemy();
+  });
+
+  // Speed selector buttons
+  document.querySelectorAll(".speed-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.speedMode = btn.dataset.speed;
+      // Reset the "always faster" acceleration when switching away
+      if (state.speedMode !== "always") {
+        state._alwaysFasterAccel = 0;
+      }
+      // Restart enemy loop immediately to apply new speed
+      if (state.phase === "playing") {
+        startEnemyLoop();
+      }
+      const labels = { normal: "Normal", slow: "🐢 Slower", veryfast: "🚀 Faster", always: "⚡ Always Faster", veryslow: "🐌 Very Slow" };
+      setStatus(`Speed: ${labels[state.speedMode]}!`);
+    });
+  });
+
+  // Exit buttons — reset to start screen
+  document.querySelectorAll(".exit-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopFireworks();
+      aiStop();
+      resetRunState();
+      hideOverlay();
+      setStatus("Exited! Press Play to start again.");
+    });
   });
 
   ui.addChaserBtn.addEventListener("click", () => {
@@ -2266,6 +3196,13 @@ function bindEvents() {
     ui.dinoColor.value = "#5b9cf5";
     ui.dinoSize.value = 46;
     applyCustomization();
+  });
+
+  // Reposition sprites when viewport changes tile size (responsive breakpoint)
+  window.addEventListener("resize", () => {
+    if (state._cellMap && state._cellMap.length) {
+      updateSprites();
+    }
   });
 }
 

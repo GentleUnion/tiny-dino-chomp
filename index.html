@@ -7,6 +7,12 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Corner exit buttons (colour-changing) -->
+  <button class="exit-btn exit-tl" title="Exit to start">✕</button>
+  <button class="exit-btn exit-tr" title="Exit to start">✕</button>
+  <button class="exit-btn exit-bl" title="Exit to start">✕</button>
+  <button class="exit-btn exit-br" title="Exit to start">✕</button>
+
   <main class="app" aria-live="polite">
     <header class="title-wrap">
       <h1>🦕 Tiny Dino Chomp</h1>
@@ -29,9 +35,9 @@
     </section>
 
     <section class="controls-bar">
-      <button id="start-btn" class="btn btn-primary">▶ Play</button>
-      <button id="pause-btn" class="btn">⏸ Pause</button>
-      <button id="restart-btn" class="btn">↺ Restart</button>
+      <button id="start-btn" class="btn btn-play">▶ Play</button>
+      <button id="pause-btn" class="btn btn-pause">⏸ Pause</button>
+      <button id="restart-btn" class="btn btn-restart">↺ Restart</button>
       <button id="ai-btn" class="btn btn-ai">🧠 AI Play</button>
       <button id="ai-vs-ai-btn" class="btn btn-ai2">🤖 AI vs AI</button>
     </section>
@@ -49,6 +55,16 @@
       <div id="grid" class="grid" role="grid" aria-label="Game board"></div>
       <div id="effects-layer" class="effects-layer" aria-hidden="true"></div>
       <button id="zap-btn" class="zap-btn" title="Zap one robot chaser!">⚡<br><span>ZAP!</span></button>
+      <div class="speed-selector">
+        <span class="speed-label">🐢 Speed</span>
+        <div class="speed-buttons">
+          <button class="btn speed-btn active" data-speed="normal">Normal</button>
+          <button class="btn speed-btn" data-speed="slow">🐢 Slower</button>
+          <button class="btn speed-btn" data-speed="veryfast">🚀 Faster</button>
+          <button class="btn speed-btn" data-speed="always">⚡ Always Faster</button>
+          <button class="btn speed-btn" data-speed="veryslow">🐌 Very Slow</button>
+        </div>
+      </div>
     </section>
 
     <section class="touch-controls" aria-label="Touch controls">
@@ -115,9 +131,16 @@
     <div class="overlay-card">
       <h2 id="overlay-title">Welcome, Liam! 🦖</h2>
       <p id="overlay-text">Collect all baby dinos to clear each level. Chomp nearby dinos with Space! Watch out for rival chompers 🦖 and the robot chaser 🤖!</p>
-      <button id="overlay-action" class="btn btn-primary">Start Adventure</button>
+      <div id="overlay-stars" class="overlay-stars hidden"></div>
+      <div class="overlay-buttons">
+        <button id="overlay-action" class="btn btn-primary">Start Adventure</button>
+        <button id="overlay-restart" class="btn overlay-restart-btn hidden">↺ Restart</button>
+        <button id="overlay-super" class="btn btn-super hidden">🔥 Super Endless</button>
+      </div>
     </div>
   </section>
+
+  <canvas id="firework-canvas" class="firework-canvas hidden"></canvas>
 
   <script src="script.js"></script>
 </body>
