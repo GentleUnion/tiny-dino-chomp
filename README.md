@@ -48,5 +48,5 @@ Then visit `http://localhost:8000`.
 
 ## Deployment
 
-Every push to `main` publishes automatically through Cloudflare Pages. Live at https://tiny-dino-chomp.pages.dev
+Every push to `main` publishes automatically through Cloudflare Pages in about half a minute. Live at https://tiny-dino-chomp.pages.dev
 
