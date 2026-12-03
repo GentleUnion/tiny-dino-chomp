@@ -45,3 +45,8 @@ Then visit `http://localhost:8000`.
 - Improved HUD with level progress bar, evolution badge, and live status messaging.
 - Chomp/damage/celebration effects plus lightweight browser-safe sound hooks.
 - Focus-visible button styles, readable contrast, and reduced-motion support.
+
+## Deployment
+
+Every push to `main` publishes automatically through Cloudflare Pages. Live at https://tiny-dino-chomp.pages.dev
+
