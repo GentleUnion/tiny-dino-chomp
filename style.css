@@ -896,16 +896,43 @@ body.stunned .player {
 }
 
 .touch-controls {
-  margin: 10px auto 6px;
+  margin: 15px auto 10px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(70px, 90px));
-  gap: 7px;
+  grid-template-columns: repeat(3, minmax(96px, 112px));
+  gap: 12px;
   justify-content: center;
 }
 
 .touch-btn {
-  font-size: 1.1rem;
-  min-height: 46px;
+  font-size: 1.3rem;
+  min-height: 80px;
+  min-width: 80px;
+  padding: 14px 6px;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #67f5a8 0%, #3fd9c4 100%);
+  color: #142236;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(103, 245, 168, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  cursor: pointer;
+}
+
+.touch-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 4px 16px rgba(103, 245, 168, 0.45);
+}
+
+.touch-btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 1px 4px rgba(103, 245, 168, 0.3);
+}
+
+.touch-chomp {
+  background: linear-gradient(135deg, #ffe27f 0%, #ffbf47 100%);
+  color: #142236;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(255, 191, 71, 0.35);
 }
 
 .touch-chomp {

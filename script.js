@@ -318,7 +318,8 @@ const state = {
   shieldCharges: 0,
   levelStartLives: 3,    // lives at level start — for star calc
   levelDamageTaken: 0,   // damage taken during current level
-  maxComboThisLevel: 0   // highest combo achieved this level
+  maxComboThisLevel: 0,   // highest combo achieved this level
+  _userInputPending: false // true after user touches a direction, cleared after 300ms
 };
 
 const ui = {
@@ -2836,6 +2837,23 @@ function aiTick() {
     return;
   }
 
+  // --- NEW: If the user just made a move via touch, give a brief cooldown
+  // so the AI doesn't immediately overwrite the user's input. This makes
+  // the touch controls feel responsive even when AI is playing.
+  if (state._userInputPending) {
+    // One tick after user input, clear the flag so AI resumes normal scanning
+    if (AI.userInputTimer) {
+      clearTimeout(AI.userInputTimer);
+      AI.userInputTimer = null;
+    }
+    AI.userInputTimer = setTimeout(() => {
+      state._userInputPending = false;
+    }, 300); // 300ms cooldown gives user time to see their move
+    // Skip the AI move this tick so the user's move stays visible
+    AI.timer = setTimeout(aiTick, AI.interval);
+    return;
+  }
+
   // 0. Emergency: if a robot is right next to us (distance 1), zap it!
   const activeEnemies = state.enemies.filter((e) => e.active);
   if (activeEnemies.length > 0) {
@@ -3101,6 +3119,7 @@ function bindEvents() {
   document.querySelectorAll(".touch-btn[data-direction]").forEach((button) => {
     button.addEventListener("click", () => {
       ensureAudio();
+      state._userInputPending = true; 
       attemptMove(button.dataset.direction);
     });
   });
@@ -3206,8 +3225,177 @@ function bindEvents() {
   });
 }
 
-// Helper: lighten/darken a hex color by a percentage
-function shadeColor(hex, percent) {
+// ============================================================
+// BIOME BACKGROUND SYSTEM - select a background theme for the game
+// ============================================================
+
+const biomes = {
+  ocean: {
+    name: "Ocean",
+    gradient: "radial-gradient(circle at 30% 20%, #1a1f3a, #0d0f17 80%)",
+    description: "Deep blue sea with mysterious underwater life. Calm waves or stormy waters.",
+    color: "#1a1f3a"
+  },
+  forest: {
+    name: "Forest",
+    gradient: "linear-gradient(180deg, #2d5a27, #1b3a1e)",
+    description: "Lush green woods with sunlight filtering through the canopy. Peaceful or mysterious.",
+    color: "#2d5a27"
+  },
+  desert: {
+    name: "Desert",
+    gradient: "linear-gradient(180deg, #f5e1a6, #d49e2c)",
+    description: "Golden sand dunes under a scorching sun. Endless horizon, heat shimmer.",
+    color: "#f5e1a6"
+  },
+  tundra: {
+    name: "Tundra",
+    gradient: "linear-gradient(180deg, #a0c4ff, #e0ffff)",
+    description: "Frozen expanse with Northern Lights. Crunching snow, icy winds.",
+    color: "#a0c4ff"
+  },
+  savannah: {
+    name: "Savannah",
+    gradient: "linear-gradient(180deg, #ffd39b, #f08a5d)",
+    description: "Wide grasslands with acacia trees. Sunset over the plains, wildlife roaming.",
+    color: "#ffd39b"
+  },
+  mountains: {
+    name: "Mountains",
+    gradient: "linear-gradient(180deg, #2c3e50, #1a1f36)",
+    description: "Tall peaks capped with snow. Rocky ridges, alpine lakes, thin air.",
+    color: "#2c3e50"
+  },
+  wetlands: {
+    name: "Wetlands",
+    gradient: "radial-gradient(circle at 50% 30%, #4a90e2, #2d5a87)",
+    description: "Mysterious swamps and marshes. Mist rising, dragonflies, hidden dangers.",
+    color: "#4a90e2"
+  },
+  canyon: {
+    name: "Canyon",
+    gradient: "linear-gradient(180deg, #8b5a2b, #2d1b10)",
+    description: "Red rock canyons with winding river. Layered geology, echoing depths.",
+    color: "#8b5a2b"
+  },
+  rainbow: {
+    name: "Rainbow",
+    gradient: "radial-gradient(circle at center, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff)",
+    description: "vibrant magical sky. Colors swirl and shift, wonder and delight.",
+    color: "#ff0000"
+  },
+  space: {
+    name: "Space",
+    gradient: "linear-gradient(180deg, #050511, #000000)",
+    description: "Deep space with distant stars and nebulae. Infinite, peaceful, mysterious.",
+    color: "#050511"
+  }
+};
+
+// Inject biome buttons into the customizer biome grid
+function injectBiomeButtons() {
+  const grid = document.getElementById("biome-grid");
+  if (!grid) return;
+  
+  grid.innerHTML = "";
+  grid.style.display = "grid";
+  grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(110px, 1fr))";
+  grid.style.gap = "12px";
+  grid.style.justifyContent = "center";
+  
+  // Add a "None" / default option first
+  const noneBtn = document.createElement("button");
+  noneBtn.type = "button";
+  noneBtn.className = "btn btn-secondary biome-btn";
+  noneBtn.dataset.biome = "none";
+  noneBtn.innerHTML = "Default";
+  noneBtn.style.border = "2px solid var(--muted)";
+  noneBtn.style.background = "none";
+  noneBtn.style.color = "#bfd0eb";
+  noneBtn.style.fontSize = "0.85rem";
+  noneBtn.style.padding = "8px 4px";
+  noneBtn.style.borderRadius = "10px";
+  noneBtn.title = "Use default game background";
+  grid.appendChild(noneBtn);
+  
+  // Add biome buttons
+  const keys = Object.keys(biomes);
+  keys.forEach((key, i) => {
+    const b = biomes[key];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn biome-btn";
+    btn.dataset.biome = key;
+    btn.style.animationDelay = `${i * 70}ms`;
+    btn.innerHTML = `<div style="font-size:1.2rem;">${b.name.charAt(0)}</div><div style="font-size:0.7rem;opacity:0.9;">${b.name}</div>`;
+    btn.style.background = b.gradient;
+    btn.style.color = "#fff";
+    btn.style.fontWeight = "700";
+    btn.style.border = "none";
+    btn.style.borderRadius = "12px";
+    btn.style.padding = "10px 6px";
+    btn.style.transition = "transform 0.15s, box-shadow 0.15s";
+    btn.title = b.description;
+    grid.appendChild(btn);
+  });
+  
+  // Add click handlers
+  document.querySelectorAll(".biome-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const biomeKey = btnDataset.biome;
+      selectBiome(biomeKey);
+    });
+  });
+  
+  // Initial selection: first biome (ocean) or none
+  const firstKey = keys[0];
+  if (document.querySelector(` .biome-btn[data-biome="${firstKey}"]`)) {
+    document.querySelector(` .biome-btn[data-biome="${firstKey}"]`).click();
+  } else {
+    document.querySelector(".biome-btn[data-biome=\"none\"]").click();
+  }
+}
+
+// Apply a selected biome background
+function selectBiome(key) {
+  const overlay = document.getElementById("overlay");
+  const htmlEl = document.documentElement;
+  
+  // Hide the customizer if still open
+  const customizer = document.getElementById("customizer");
+  if (customizer) customizer.classList.add("hidden");
+  
+  if (key === "none") {
+    // Reset to original background
+    htmlEl.style.background = "";
+    htmlEl.style.backgroundImage = "";
+    htmlEl.style.backgroundColor = var(--bg);
+    setStatus("Background reset to default.");
+    return;
+  }
+  
+  const biome = biomes[key];
+  if (!biome) return;
+  
+  // Apply gradient background to the html element
+  htmlEl.style.background = biome.gradient;
+  htmlEl.style.backgroundSize = "cover";
+  htmlEl.style.backgroundAttachment = "fixed";
+  
+  // Update a CSS variable so other elements can reference it
+  htmlEl.style.setProperty("--biome-color", biome.color);
+  
+  // Optional: subtle tint to the game area
+  const board = document.querySelector(".board-wrap");
+  if (board) {
+    board.style.background = "rgba(16, 26, 38, 0.6)";
+  }
+  
+  setStatus(`Biome changed to ${biome.name} - ${biome.description}`);
+}
+
+// Initialize biome system on DOM load
+document.addEventListener("DOMContentLoaded", injectBiomeButtons);
   const num = parseInt(hex.replace("#", ""), 16);
   const r = Math.max(0, Math.min(255, (num >> 16) + Math.round(255 * percent / 100)));
   const g = Math.max(0, Math.min(255, ((num >> 8) & 0xff) + Math.round(255 * percent / 100)));
