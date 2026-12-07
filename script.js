@@ -850,6 +850,8 @@ function showOverlay(title, text, actionLabel, onAction, stars) {
 
 function hideOverlay() {
   ui.overlay.classList.add("hidden");
+  // Clear the inline display style so the .hidden class can actually hide the overlay
+  ui.overlay.style.display = "";
   ui.overlayStars.classList.add("hidden");
   if (ui.overlayRestart) ui.overlayRestart.classList.add("hidden");
   if (ui.overlaySuper) ui.overlaySuper.classList.add("hidden");
@@ -3117,9 +3119,6 @@ function bindEvents() {
   });
 
   ui.overlayAction.addEventListener("click", handleOverlayAction);
-  // Also listen for touch/pointer events on touch devices
-  ui.overlayAction.addEventListener("touchend", handleOverlayAction);
-  ui.overlayAction.addEventListener("pointerdown", handleOverlayAction);
 
   document.querySelectorAll(".touch-btn[data-direction]").forEach((button) => {
     button.addEventListener("click", () => {
