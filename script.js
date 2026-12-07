@@ -3350,24 +3350,11 @@ function injectBiomeButtons() {
       selectBiome(biomeKey);
     });
   });
-  
-  // Initial selection: first biome (ocean) or none
-  const firstKey = keys[0];
-  if (document.querySelector(` .biome-btn[data-biome="${firstKey}"]`)) {
-    document.querySelector(` .biome-btn[data-biome="${firstKey}"]`).click();
-  } else {
-    document.querySelector(".biome-btn[data-biome=\"none\"]").click();
-  }
 }
 
 // Apply a selected biome background
 function selectBiome(key) {
-  const overlay = document.getElementById("overlay");
   const htmlEl = document.documentElement;
-  
-  // Hide the customizer if still open
-  const customizer = document.getElementById("customizer");
-  if (customizer) customizer.classList.add("hidden");
   
   if (key === "none") {
     // Reset to original background
