@@ -3347,7 +3347,7 @@ function injectBiomeButtons() {
   // Add click handlers
   document.querySelectorAll(".biome-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      const biomeKey = btnDataset.biome;
+      const biomeKey = btn.dataset.biome;
       selectBiome(biomeKey);
     });
   });
@@ -3374,7 +3374,7 @@ function selectBiome(key) {
     // Reset to original background
     htmlEl.style.background = "";
     htmlEl.style.backgroundImage = "";
-    htmlEl.style.backgroundColor = var(--bg);
+    htmlEl.style.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#101a26";
     setStatus("Background reset to default.");
     return;
   }
@@ -3401,6 +3401,9 @@ function selectBiome(key) {
 
 // Initialize biome system on DOM load
 document.addEventListener("DOMContentLoaded", injectBiomeButtons);
+
+// Lighten a hex colour by a percentage (used for subtle tint variants)
+function lightenColor(hex, percent) {
   const num = parseInt(hex.replace("#", ""), 16);
   const r = Math.max(0, Math.min(255, (num >> 16) + Math.round(255 * percent / 100)));
   const g = Math.max(0, Math.min(255, ((num >> 8) & 0xff) + Math.round(255 * percent / 100)));
